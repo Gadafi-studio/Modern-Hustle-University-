@@ -1062,7 +1062,7 @@ AI & Automation · Digital Business · App Building · Content creation· Forex 
   <h2 class="sh2" style="margin-bottom:2rem">STRAIGHT ANSWERS.</h2>
   <div>
     <div class="faqit"><div class="faqq" onclick="tFaq(this)">Do I need experience to join? <span class="faqi">+</span></div><div class="faqa">No. Every campus starts from zero. The Forex campus assumes you've never traded. The App Building campus assumes you've never coded. What you need is discipline, consistency and willingness to learn and ship.</div></div>
-    <div class="faqit"><div class="faqq" onclick="tFaq(this)">How does payment work? <span class="faqi">+</span></div><div class="faqa">Depending on your path and level you can choose from the plans one subscription for one campus. Pay via M-Pesa, Paystack, or card. Cancel anytime. No contracts. Founding members lock in a lower rate.</div></div>
+    <div class="faqit"><div class="faqq" onclick="tFaq(this)">How does payment work? <span class="faqi">+</span></div><div class="faqa">Choose Hustle, Builder, or Operator based on the guidance and campus access you want. Hustle and Builder include one campus; Operator includes up to two. Pay via M-Pesa or Paystack. Cancel anytime.</div></div>
     <div class="faqit"><div class="faqq" onclick="tFaq(this)">How much time per week? <span class="faqi">+</span></div><div class="faqa">Minimum 5 hours. Optimal 10–15 hours. One lesson drops on Wednesday, peer review is Sunday. The rest is you shipping your project.</div></div>
     <div class="faqit"><div class="faqq" onclick="tFaq(this)">What if I don't see results? <span class="faqi">+</span></div><div class="faqa">Complete 80% of lessons, submit every project, post 0 wins after 90 days — we'll refund you. Zero people have claimed it.</div></div>
   </div>
@@ -1072,7 +1072,7 @@ AI & Automation · Digital Business · App Building · Content creation· Forex 
   <div class="lctabg">BUILD</div>
   <div class="lctanu">09 — ENROL</div>
   <h2 class="lctah">LESS TALK.<br/>MORE SHIP.</h2>
-  <p class="lctas">One subscription. Every campus. M-Pesa, Paystack, or card. Cancel any time — but you won't.</p>
+  <p class="lctas">Choose Hustle, Builder, or Operator and start with one campus—or up to two with Operator. Pay via M-Pesa or Paystack. Cancel anytime.</p>
   <button class="bd full" style="max-width:400px" onclick="goTo('auth')">Take a Seat in Cohort 04 →</button>
   <div class="lctase">81 of 500 founding seats remaining</div>
 </section>
@@ -2425,140 +2425,94 @@ AI & Automation · Digital Business · App Building · Content creation· Forex 
   <div class="np"><div class="xpp"><span class="xpl">XP</span><span class="xpv" id="pay-xp-nav">340</span></div></div>
   <div class="nav-av" onclick="goTo('profile')">AO</div>
 </nav>
-<div style="padding-top:52px;padding-bottom:5rem;max-width:560px;margin:0 auto;padding-left:1rem;padding-right:1rem">
-
-  <!-- HEADER -->
-  <div style="padding:1.5rem 0 1rem">
-    <div class="sl">[ Unlock Your Campus ]</div>
-    <h2 style="font-family:var(--fd);font-weight:900;font-size:2.2rem;text-transform:uppercase;line-height:.92;margin-bottom:.5rem">Choose<br/>Your Plan.</h2>
-    <p style="font-size:.88rem;color:var(--muted);line-height:1.65">Start with one campus or go All Access. Pay with M-Pesa or card. Cancel anytime.</p>
+<div style="padding-top:52px;padding-bottom:5rem;max-width:1120px;margin:0 auto;padding-left:1rem;padding-right:1rem">
+  <div id="purchase-steps">
+  <div class="purchase-header">
+    <div>
+      <div class="sl">[ Step 1 of 3 ]</div>
+      <h2 class="purchase-title">Choose <span>Your Plan</span></h2>
+      <p class="purchase-intro">Pick the plan that matches your goals. Upgrade, learn and grow with Modern Hustle.</p>
+    </div>
+    <div class="purchase-trust"><span>♙ Secure Payment</span><span>◈ Cancel Anytime</span><span>◷ Instant Access</span></div>
   </div>
 
-  <!-- PLAN SELECTOR: SINGLE CAMPUSES -->
-  <div style="font-family:var(--fm);font-size:.54rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.65rem">Starter Campuses — KSh 3,000/month each</div>
-  <div id="campus-plan-list" style="display:flex;flex-direction:column;gap:2px;margin-bottom:1.2rem">
-
-    <div class="plan-card" id="plan-ai" onclick="selectPlan('ai')">
-      <div class="plan-card-left">
-        <div class="plan-icon">🤖</div>
-        <div>
-          <div class="plan-name">AI &amp; Automation</div>
-          <div class="plan-sub">12 lessons · Chatbots, agents, Make.com</div>
-          <div id="plan-ai-owned" class="plan-owned-badge" style="display:none">✓ Already Owned</div>
-        </div>
-      </div>
-      <div class="plan-price-right">
-        <div class="plan-price">KSh 3,000</div>
-        <div class="plan-period">/month</div>
-      </div>
+  <section aria-label="Choose a membership plan">
+    <div class="tier-grid">
+      <article class="tier-card hustle" id="plan-hustle" onclick="selectPlan('hustle')">
+        <div class="tier-icon">🚀</div>
+        <h3>Hustle</h3><p class="tier-tagline">Start Your Journey</p>
+        <div class="tier-price">KSh 3,000 <small>/month</small></div>
+        <button type="button" class="tier-choose" onclick="event.stopPropagation();selectPlan('hustle')">Choose Hustle</button>
+        <p class="tier-copy">Perfect for beginners. Choose a skill, learn the basics and start building with confidence.</p>
+        <ul class="tier-features"><li>1 Campus Access</li><li>Full Curriculum</li><li>AI Tutor</li><li>Projects &amp; Practical Work</li><li>Learning Moments</li><li>General Live Sessions</li><li>Live Session Recordings</li><li>Community Access</li><li>XP, Badges &amp; Leaderboards</li></ul>
+      </article>
+      <article class="tier-card builder" id="plan-builder" onclick="selectPlan('builder')">
+        <div class="tier-popular">★ Most Popular</div><div class="tier-icon">⬡</div>
+        <h3>Builder</h3><p class="tier-tagline">Build With Guidance</p>
+        <div class="tier-price">KSh 6,000 <small>/month</small></div>
+        <button type="button" class="tier-choose" onclick="event.stopPropagation();selectPlan('builder')">Choose Builder</button>
+        <p class="tier-copy">Go deeper with group mentorship, advanced resources and more support as you build.</p>
+        <ul class="tier-features"><li>1 Campus Access</li><li>Everything in Hustle</li><li>Group Sessions (Small Groups)</li><li>Group Mentorship</li><li>Advanced Resources</li><li>Priority Community Access</li><li>More Project Feedback</li><li>Early Access to New Features</li><li>XP, Badges &amp; Leaderboards</li></ul>
+      </article>
+      <article class="tier-card operator" id="plan-operator" onclick="selectPlan('operator')">
+        <div class="tier-icon">ϟ</div>
+        <h3>Operator</h3><p class="tier-tagline">Build. Execute. Scale.</p>
+        <div class="tier-price">KSh 9,000 <small>/month</small></div>
+        <button type="button" class="tier-choose" onclick="event.stopPropagation();selectPlan('operator')">Choose Operator</button>
+        <p class="tier-copy">For serious builders ready to operate across multiple skills and get closer to their goals.</p>
+        <ul class="tier-features"><li>Up to 2 Campus Access</li><li>Everything in Builder</li><li>Group Sessions (Priority Access)</li><li>Private Mentorship (1-on-1)</li><li>Priority Mentor Access</li><li>Advanced Resources &amp; Tools</li><li>Priority Support</li><li>Higher AI Usage Limits</li><li>XP, Badges &amp; Leaderboards</li></ul>
+      </article>
     </div>
 
-    <div class="plan-card" id="plan-forex" onclick="selectPlan('forex')">
-      <div class="plan-card-left">
-        <div class="plan-icon">📈</div>
-        <div>
-          <div class="plan-name">Forex &amp; Crypto</div>
-          <div class="plan-sub">13 lessons · SMC, Order Blocks, Prop Firms</div>
-          <div id="plan-forex-owned" class="plan-owned-badge" style="display:none">✓ Already Owned</div>
-        </div>
-      </div>
-      <div class="plan-price-right">
-        <div class="plan-price">KSh 3,000</div>
-        <div class="plan-period">/month</div>
-      </div>
+    <div class="feature-table-wrap">
+      <div class="feature-table-title">Compare All Features</div>
+      <table class="feature-table">
+        <thead><tr><th>What You Get</th><th>Hustle</th><th>Builder</th><th>Operator</th></tr></thead>
+        <tbody>
+          <tr><td>Campus Access</td><td>1 Campus</td><td>1 Campus</td><td>Up to 2 Campuses</td></tr>
+          <tr><td>General Live Sessions</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Campus-specific Live Sessions</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Live Session Recordings</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Group Sessions</td><td>—</td><td>✓</td><td>✓ Priority</td></tr>
+          <tr><td>Group Mentorship</td><td>—</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Private Mentorship (1-on-1)</td><td>—</td><td>—</td><td>✓</td></tr>
+          <tr><td>AI Tutor &amp; Learning Assistant</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Projects &amp; Practical Work</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Learning Moments</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Community Access</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Priority Support</td><td>—</td><td>—</td><td>✓</td></tr>
+          <tr><td>AI Usage Limits</td><td>Standard</td><td>Higher</td><td>Highest</td></tr>
+        </tbody>
+      </table>
     </div>
+  </section>
 
-    <div class="plan-card" id="plan-app" onclick="selectPlan('app')">
-      <div class="plan-card-left">
-        <div class="plan-icon">⚡</div>
-        <div>
-          <div class="plan-name">App Building</div>
-          <div class="plan-sub">17 lessons · Next.js, Supabase, M-Pesa</div>
-          <div id="plan-app-owned" class="plan-owned-badge" style="display:none">✓ Already Owned</div>
-        </div>
-      </div>
-      <div class="plan-price-right">
-        <div class="plan-price">KSh 3,000</div>
-        <div class="plan-period">/month</div>
-      </div>
+  <section class="campus-picker" aria-label="Choose your campus">
+    <div class="campus-picker-intro">
+      <div class="sl">[ Step 2 of 3 ]</div><h3>Choose Your Campus</h3>
+      <p>Pick the campus you want to start with. You can add another later on the Operator plan.</p>
+      <div class="campus-limit" id="campus-limit">Choose a plan to see your campus limit.</div>
     </div>
+    <div class="campus-options">
+      <button type="button" class="campus-option" id="campus-option-ai" onclick="togglePurchaseCampus('ai')"><span class="campus-emoji">🤖</span><strong>AI &amp; Automation</strong><small>12 Lessons</small><span class="campus-description">Chatbots, AI Agents, Make.com, Automations &amp; more.</span><span class="campus-check">✓</span></button>
+      <button type="button" class="campus-option" id="campus-option-forex" onclick="togglePurchaseCampus('forex')"><span class="campus-emoji">📈</span><strong>Forex &amp; Crypto</strong><small>13 Lessons</small><span class="campus-description">SMC, FVG, Order Blocks, Trading Psychology &amp; more.</span><span class="campus-check">✓</span></button>
+      <button type="button" class="campus-option" id="campus-option-app" onclick="togglePurchaseCampus('app')"><span class="campus-emoji">⚡</span><strong>App Building</strong><small>17 Lessons</small><span class="campus-description">Next.js, Supabase, APIs, M-Pesa &amp; full stack apps.</span><span class="campus-check">✓</span></button>
+      <button type="button" class="campus-option" id="campus-option-content" onclick="togglePurchaseCampus('content')"><span class="campus-emoji">🎬</span><strong>Content Creation</strong><small>14 Lessons</small><span class="campus-description">Short form, long form, newsletter, branding &amp; more.</span><span class="campus-check">✓</span></button>
+      <button type="button" class="campus-option" id="campus-option-biz" onclick="togglePurchaseCampus('biz')"><span class="campus-emoji">💼</span><strong>Digital Business</strong><small>16 Lessons</small><span class="campus-description">Business models, offers, systems, scaling &amp; more.</span><span class="campus-check">✓</span></button>
+    </div>
+  </section>
 
-    <div class="plan-card" id="plan-content" onclick="selectPlan('content')">
-      <div class="plan-card-left">
-        <div class="plan-icon">🎬</div>
-        <div>
-          <div class="plan-name">Content Creation</div>
-          <div class="plan-sub">14 lessons · TikTok, Newsletter, Brand</div>
-          <div id="plan-content-owned" class="plan-owned-badge" style="display:none">✓ Already Owned</div>
-        </div>
-      </div>
-      <div class="plan-price-right">
-        <div class="plan-price">KSh 3,000</div>
-        <div class="plan-period">/month</div>
-      </div>
-    </div>
-
-    <div class="plan-card" id="plan-biz" onclick="selectPlan('biz')">
-      <div class="plan-card-left">
-        <div class="plan-icon">💼</div>
-        <div>
-          <div class="plan-name">Digital Business</div>
-          <div class="plan-sub">16 lessons · Global ops, retainers, scaling</div>
-          <div id="plan-biz-owned" class="plan-owned-badge" style="display:none">✓ Already Owned</div>
-        </div>
-      </div>
-      <div class="plan-price-right">
-        <div class="plan-price">KSh 3,000</div>
-        <div class="plan-period">/month</div>
-      </div>
-    </div>
+  <div class="purchase-summary">
+    <div class="purchase-selection"><strong>Your Selection</strong><span>Plan <b id="summary-plan">Choose a plan</b></span><span>Campus <b id="summary-campus">Choose a campus</b></span><span>Billing <b>Monthly</b></span></div>
+    <div class="purchase-total"><small>Total</small><strong id="summary-total">KSh 0 <small>/ month</small></strong></div>
+    <div class="purchase-assurances"><span>♙ Secure Payment</span><span>◷ Instant Access</span><span>✓ Cancel Anytime</span></div>
+    <button type="button" class="bl" id="continue-payment" onclick="continueToPayment()" disabled>Continue to Payment →</button>
   </div>
-
-  <!-- ALL ACCESS CARD -->
-  <div style="font-family:var(--fm);font-size:.54rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.65rem">Best Value</div>
-  <div class="plan-card plan-all" id="plan-all" onclick="selectPlan('all')">
-    <div style="position:absolute;top:-1px;right:1rem;background:var(--lime);color:var(--black);font-family:var(--fd);font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .65rem;border-radius:0 0 4px 4px">BEST VALUE</div>
-    <div class="plan-card-left">
-      <div class="plan-icon" style="font-size:1.5rem">🔓</div>
-      <div>
-        <div class="plan-name">Modern Hustle All Access</div>
-        <div class="plan-sub">All 5 Campuses · AI Tutor · Community · Projects · Leaderboards</div>
-        <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.55rem">
-          <span style="font-family:var(--fm);font-size:.44rem;letter-spacing:.08em;border:1px solid var(--lb);color:var(--lime);padding:.1rem .35rem">🤖 AI</span>
-          <span style="font-family:var(--fm);font-size:.44rem;letter-spacing:.08em;border:1px solid var(--lb);color:var(--lime);padding:.1rem .35rem">📈 FOREX</span>
-          <span style="font-family:var(--fm);font-size:.44rem;letter-spacing:.08em;border:1px solid var(--lb);color:var(--lime);padding:.1rem .35rem">⚡ APP</span>
-          <span style="font-family:var(--fm);font-size:.44rem;letter-spacing:.08em;border:1px solid var(--lb);color:var(--lime);padding:.1rem .35rem">🎬 CONTENT</span>
-          <span style="font-family:var(--fm);font-size:.44rem;letter-spacing:.08em;border:1px solid var(--lb);color:var(--lime);padding:.1rem .35rem">💼 BIZ</span>
-        </div>
-      </div>
-    </div>
-    <div class="plan-price-right">
-      <div class="plan-price" style="font-size:1.4rem">KSh 13,000</div>
-      <div class="plan-period">/month</div>
-    </div>
-  </div>
-
-  <!-- UPGRADE CREDIT BANNER (shown if user owns campus already) -->
-  <div id="upgrade-credit-banner" style="display:none;background:rgba(200,255,0,.06);border:1px solid rgba(200,255,0,.2);padding:1rem;margin-top:1rem">
-    <div style="font-family:var(--fm);font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:.35rem">[ Upgrade Discount ]</div>
-    <div style="font-family:var(--fd);font-weight:700;font-size:1rem;text-transform:uppercase;margin-bottom:.25rem" id="upgrade-credit-title">Upgrade to All Access</div>
-    <div style="font-size:.82rem;color:var(--muted);line-height:1.6" id="upgrade-credit-desc">You already own 1 campus. Upgrade to All Access — we'll credit your KSh 3,000 toward the full plan.</div>
-    <div style="margin-top:.65rem;display:flex;align-items:center;gap:.65rem;flex-wrap:wrap">
-      <div>
-        <div style="font-family:var(--fm);font-size:.48rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)">Already Paid</div>
-        <div style="font-family:var(--fd);font-weight:700;font-size:1rem;color:var(--muted);text-decoration:line-through" id="upgrade-already-paid">KSh 3,000</div>
-      </div>
-      <div style="color:var(--lime);font-size:1.2rem">→</div>
-      <div>
-        <div style="font-family:var(--fm);font-size:.48rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)">Upgrade Price</div>
-        <div style="font-family:var(--fd);font-weight:900;font-size:1.5rem;color:var(--lime)" id="upgrade-final-price">KSh 10,000</div>
-      </div>
-    </div>
-    <button class="bl full" style="margin-top:.85rem" onclick="selectPlan('all');scrollToCheckout()">Upgrade to All Access →</button>
   </div>
 
   <!-- CHECKOUT SECTION -->
   <div id="checkout-section" style="margin-top:1.5rem;display:none">
+    <div class="sl">[ Step 3 of 3 ]</div><h3 class="checkout-title">Complete Your Payment</h3>
     <div style="height:1px;background:var(--border);margin-bottom:1.5rem"></div>
 
     <!-- Selected Plan Summary -->
@@ -2619,20 +2573,60 @@ AI & Automation · Digital Business · App Building · Content creation· Forex 
 </div>
 
 <style>
-/* PLAN CARDS */
-.plan-card{display:flex;align-items:center;justify-content:space-between;gap:.85rem;background:var(--grey);border:2px solid var(--border);padding:1rem;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
-.plan-card:hover{border-color:rgba(200,255,0,.3);background:var(--grey2)}
-.plan-card.selected{border-color:var(--lime);background:rgba(200,255,0,.05)}
-.plan-card.plan-all{border-color:rgba(200,255,0,.3);padding-top:1.6rem}
-.plan-card.plan-all.selected{border-color:var(--lime);background:rgba(200,255,0,.06)}
-.plan-card-left{display:flex;align-items:flex-start;gap:.75rem;flex:1;min-width:0}
-.plan-icon{font-size:1.3rem;flex-shrink:0;margin-top:.1rem}
-.plan-name{font-family:var(--fd);font-weight:800;font-size:1rem;text-transform:uppercase;letter-spacing:.03em;margin-bottom:.18rem}
-.plan-sub{font-size:.75rem;color:var(--muted);line-height:1.4}
-.plan-owned-badge{font-family:var(--fm);font-size:.48rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);background:var(--ld);border:1px solid var(--lb);padding:.12rem .38rem;margin-top:.38rem;display:inline-block}
-.plan-price-right{text-align:right;flex-shrink:0}
-.plan-price{font-family:var(--fd);font-weight:900;font-size:1.2rem;color:var(--lime);line-height:1}
-.plan-period{font-family:var(--fm);font-size:.46rem;color:var(--muted);letter-spacing:.06em;margin-top:.15rem}
+.purchase-header{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:1.5rem 0 1.15rem}
+.purchase-title,.checkout-title{font-family:var(--fd);font-size:2.4rem;line-height:1;font-weight:900;margin:.35rem 0}
+.purchase-title span{color:var(--lime)}
+.purchase-intro{font-size:.86rem;color:var(--muted);line-height:1.6}
+.purchase-trust,.purchase-assurances{display:flex;align-items:center;justify-content:center;gap:1.25rem;color:var(--muted);font-size:.7rem;white-space:nowrap}
+.purchase-trust{padding:.75rem 1rem;border:1px solid var(--border);border-radius:8px}
+.tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.5rem 0 1rem}
+.tier-card{--tier:#a4e623;position:relative;min-width:0;padding:1.15rem;background:radial-gradient(ellipse at 50% 0, color-mix(in srgb,var(--tier) 10%,transparent),transparent 58%),#080b11;border:1px solid color-mix(in srgb,var(--tier) 45%,transparent);border-radius:10px;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.tier-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px color-mix(in srgb,var(--tier) 10%,transparent)}
+.tier-card.selected{border:2px solid var(--tier);padding:calc(1.15rem - 1px);box-shadow:0 0 22px color-mix(in srgb,var(--tier) 18%,transparent)}
+.tier-card.hustle{--tier:#a4e623}.tier-card.builder{--tier:#2587ff}.tier-card.operator{--tier:#b54bff}
+.tier-card h3{font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:1.7rem;color:var(--tier);line-height:1;margin-bottom:.25rem}
+.tier-icon{position:absolute;right:1rem;top:1rem;font-size:2rem;color:var(--tier);filter:drop-shadow(0 0 9px color-mix(in srgb,var(--tier) 80%,transparent))}
+.tier-tagline{font-size:.83rem;margin-bottom:.9rem}
+.tier-price{font-family:var(--fd);font-size:1.45rem;font-weight:900;margin-bottom:.7rem}.tier-price small{font-family:var(--fb);font-weight:400;font-size:.68rem}
+.tier-choose{width:100%;border:0;border-radius:6px;padding:.62rem;background:var(--tier);color:#050505;font-size:.8rem;font-weight:700}
+.tier-copy{font-size:.73rem;line-height:1.55;color:var(--muted);min-height:3.4rem;padding:.7rem 0;border-bottom:1px solid var(--border)}
+.tier-features{list-style:none;padding:.55rem 0 0;display:grid;gap:.4rem}
+.tier-features li{font-size:.71rem;line-height:1.3;padding-left:1.25rem;position:relative}
+.tier-features li:before{content:"✧";position:absolute;left:0;color:var(--tier);font-size:.9rem}
+.tier-popular{position:absolute;top:-.68rem;left:50%;transform:translateX(-50%);white-space:nowrap;padding:.2rem .75rem;border-radius:100px;background:#075acb;color:#e5f3ff;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.feature-table-wrap{overflow-x:auto;border:1px solid rgba(255,255,255,.2);border-radius:9px;margin:1rem 0 1.2rem}
+.feature-table-title{padding:.8rem 1rem .25rem;color:var(--lime);font-weight:800;font-size:.83rem;text-transform:uppercase}
+.feature-table{width:100%;border-collapse:collapse;min-width:560px;font-size:.72rem}
+.feature-table th,.feature-table td{padding:.42rem .8rem;border-bottom:1px solid var(--border);text-align:center}
+.feature-table th:first-child,.feature-table td:first-child{text-align:left;width:42%}
+.feature-table th{color:var(--muted);font-weight:600}.feature-table td:not(:first-child){border-left:1px solid var(--border)}
+.feature-table tbody tr:last-child td{border-bottom:0}.feature-table td:first-child{font-weight:500}
+.feature-table tbody tr td:not(:first-child){color:var(--lime)}
+.campus-picker{display:grid;grid-template-columns:190px minmax(0,1fr);gap:1rem;align-items:center;margin:1.4rem 0}
+.campus-picker-intro h3{font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:1.5rem;line-height:1.05;margin:.45rem 0}
+.campus-picker-intro p{font-size:.72rem;color:var(--muted);line-height:1.5}
+.campus-limit{font-size:.65rem;color:#79bfff;margin-top:.8rem;padding:.55rem;border:1px solid var(--border);border-radius:6px}
+.campus-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem}
+.campus-option{position:relative;min-width:0;min-height:190px;padding:.85rem .55rem .65rem;background:#090d13;border:1px solid rgba(255,255,255,.2);border-radius:9px;color:var(--white);display:flex;flex-direction:column;align-items:center;text-align:center;gap:.35rem;transition:border-color .18s,background .18s,box-shadow .18s}
+.campus-option:disabled{opacity:.48;cursor:not-allowed}
+.campus-option.selected{border-color:var(--lime);background:rgba(164,230,35,.07);box-shadow:0 0 16px rgba(164,230,35,.12)}
+.campus-emoji{font-size:2.1rem;line-height:1.15;margin-bottom:.2rem}
+.campus-option strong{font-size:.76rem;line-height:1.2}
+.campus-option small{font-size:.64rem;color:var(--lime)}
+.campus-description{font-size:.62rem;color:var(--muted);line-height:1.45}
+.campus-check{position:absolute;right:.45rem;bottom:.4rem;width:1.15rem;height:1.15rem;border:1px solid var(--muted);border-radius:50%;font-size:.7rem;line-height:1.05;color:transparent}
+.campus-option.selected .campus-check{background:var(--lime);border-color:var(--lime);color:#050505}
+.purchase-summary{display:grid;grid-template-columns:1.15fr .8fr 1.3fr auto;align-items:center;gap:1rem;padding:.9rem 1rem;margin:1.3rem 0 1rem;background:#090d13;border:1px solid rgba(255,255,255,.2);border-radius:9px}
+.purchase-selection{display:grid;gap:.25rem;border-right:1px solid var(--border);padding-right:.8rem}
+.purchase-selection strong,.purchase-total small{font-family:var(--fm);font-size:.57rem;color:var(--lime);text-transform:uppercase;letter-spacing:.05em}
+.purchase-selection span{font-size:.65rem;color:var(--muted)}.purchase-selection b{color:var(--white);font-weight:500;margin-left:.4rem}
+.purchase-total strong{display:block;font-family:var(--fd);font-size:1.45rem;margin-top:.25rem;color:var(--white)}.purchase-total strong small{font-family:var(--fb);font-size:.67rem;color:var(--muted)}
+.purchase-summary>.bl{font-size:.76rem;letter-spacing:.04em;padding:.8rem 1rem;white-space:nowrap}
+.purchase-summary>.bl:disabled{opacity:.4;cursor:not-allowed}
+.checkout-title{font-size:1.8rem;margin:.35rem 0 1rem}
+.tier-card:focus-visible,.campus-option:focus-visible,.tier-choose:focus-visible,.purchase-summary .bl:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:900px){.purchase-trust{display:none}.campus-picker{grid-template-columns:1fr}.campus-options{grid-template-columns:repeat(3,minmax(0,1fr))}.campus-option{min-height:175px}.purchase-summary{grid-template-columns:1fr 1fr}.purchase-assurances{grid-column:1/-1;grid-row:2}.purchase-summary>.bl{grid-column:2;grid-row:1/3}}
+@media(max-width:620px){.purchase-title{font-size:2rem}.purchase-header{padding-top:1rem}.tier-grid{grid-template-columns:1fr}.tier-card{padding:1rem}.tier-card.selected{padding:calc(1rem - 1px)}.tier-copy{min-height:0}.tier-features{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.6rem}.campus-options{grid-template-columns:repeat(2,minmax(0,1fr))}.campus-option{min-height:165px}.purchase-summary{grid-template-columns:1fr 1fr;gap:.7rem;padding:.8rem}.purchase-assurances{display:none}.purchase-summary>.bl{grid-column:1/-1;grid-row:auto}.purchase-selection{border:0;padding:0}.feature-table th,.feature-table td{padding:.4rem .55rem}}
 .pm{background:var(--grey);border:2px solid var(--border);padding:.88rem;border-radius:4px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
 .pm:hover{border-color:rgba(255,255,255,.2)}.pm.sel{border-color:var(--lime);background:rgba(200,255,0,.06)}
 .pmi{font-size:1.4rem;margin-bottom:.28rem}
@@ -3527,12 +3521,14 @@ const USER = {
   campuses: DEV_MODE
     ? {ai:true, forex:true, app:true, content:true, biz:true}
     : JSON.parse(localStorage.getItem('mh_campuses') || '{"ai":false,"forex":false,"app":false,"content":false,"biz":false}'),
-  allAccess: DEV_MODE ? true : localStorage.getItem('mh_allaccess') === 'true'
+  allAccess: DEV_MODE ? true : localStorage.getItem('mh_allaccess') === 'true',
+  membership: DEV_MODE ? 'operator' : (localStorage.getItem('mh_membership') || '')
 };
 
 function saveUser() {
   localStorage.setItem('mh_campuses', JSON.stringify(USER.campuses));
   localStorage.setItem('mh_allaccess', USER.allAccess);
+  localStorage.setItem('mh_membership', USER.membership);
 }
 
 function hasCampus(id) {
@@ -5738,7 +5734,7 @@ function refreshDashboardCampuses() {
       <div class="ccr">
         ${unlocked
           ? `<div class="ccpb"><div class="ccpf" style="width:0%"></div></div><div class="ccxp">+0 XP</div>`
-          : `<button class="bl sm" onclick="event.stopPropagation();goTo('payment');selectPlan('${id}')" style="font-size:.62rem;padding:.38rem .75rem">Unlock</button>`
+          : `<button class="bl sm" onclick="event.stopPropagation();goTo('payment');selectPlan('hustle','${id}')" style="font-size:.62rem;padding:.38rem .75rem">Unlock</button>`
         }
       </div>`;
     if (unlocked) div.onclick = () => goToCampusTab(id);
@@ -5750,14 +5746,12 @@ function refreshDashboardCampuses() {
   if (upg) {
     if (!USER.allAccess && cnt > 0 && cnt < 5) {
       upg.style.display = 'block';
-      const credit = cnt * 3000;
-      const price = 13000 - credit;
       upg.innerHTML = `
-        <div style="background:rgba(200,255,0,.06);border:1px solid rgba(200,255,0,.2);padding:1rem;margin-top:2px;cursor:pointer" onclick="goTo('payment');selectPlan('all')">
-          <div style="font-family:var(--fm);font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:.25rem">[ Upgrade Offer ]</div>
-          <div style="font-family:var(--fd);font-weight:700;font-size:.95rem;text-transform:uppercase;margin-bottom:.25rem">Upgrade to All Access</div>
-          <div style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">You own ${cnt} campus${cnt>1?'es':''}. Credit KSh ${credit.toLocaleString()} — pay only <span style="color:var(--lime);font-weight:700">KSh ${price.toLocaleString()}</span> for everything.</div>
-          <div style="font-family:var(--fd);font-weight:700;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)">Upgrade Now →</div>
+        <div style="background:rgba(200,255,0,.06);border:1px solid rgba(200,255,0,.2);padding:1rem;margin-top:2px;cursor:pointer" onclick="goTo('payment')">
+          <div style="font-family:var(--fm);font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:.25rem">[ Explore Memberships ]</div>
+          <div style="font-family:var(--fd);font-weight:700;font-size:.95rem;text-transform:uppercase;margin-bottom:.25rem">Ready to grow across campuses?</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">Compare Hustle, Builder and Operator to find the support that fits your next step.</div>
+          <div style="font-family:var(--fd);font-weight:700;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)">Compare Plans →</div>
         </div>`;
     } else { upg.style.display = 'none'; }
   }
@@ -5765,76 +5759,110 @@ function refreshDashboardCampuses() {
 
 // ── PAYMENT LOGIC ─────────────────────────
 let _selectedPlan = null;
+let _selectedCampuses = new Set();
+let _paymentMethod = 'mpesa';
 
 const PLANS = {
-  ai:      { title:'AI & Automation',   price:3000,  features:'12 lessons · Chatbots, Agents, Make.com · AI Tutor',     campus:'ai' },
-  forex:   { title:'Forex & Crypto',    price:3000,  features:'13 lessons · SMC, FVG, Order Blocks · AI Tutor',          campus:'forex' },
-  app:     { title:'App Building',      price:3000,  features:'17 lessons · Next.js, Supabase, M-Pesa · AI Tutor',       campus:'app' },
-  content: { title:'Content Creation',  price:3000,  features:'14 lessons · TikTok, Newsletter, Brand · AI Tutor',       campus:'content' },
-  biz:     { title:'Digital Business',  price:3000,  features:'16 lessons · Global ops, Retainers, Scaling · AI Tutor',  campus:'biz' },
-  all:     { title:'All Access',        price:13000, features:'All 5 Campuses · AI Tutor · Community · Projects · Leaderboards', campus:'all' }
+  hustle:   { title:'Hustle',   price:3000, campusLimit:1, features:'1 campus · Full curriculum · AI Tutor · Community · Projects' },
+  builder:  { title:'Builder',  price:6000, campusLimit:1, features:'Everything in Hustle · Group sessions · Mentorship · Advanced resources' },
+  operator: { title:'Operator', price:9000, campusLimit:2, features:'Everything in Builder · Up to 2 campuses · Private mentorship · Priority support' }
 };
 
 function initPaymentPage() {
-  // Mark already-owned badges
-  Object.keys(USER.campuses).forEach(id => {
-    const badge = document.getElementById(`plan-${id}-owned`);
-    if (badge) badge.style.display = USER.campuses[id] ? 'inline-block' : 'none';
-    const card = document.getElementById(`plan-${id}`);
-    if (card) {
-      if (USER.campuses[id]) {
-        card.style.opacity = '.55';
-        card.style.pointerEvents = 'none';
-      }
-    }
-  });
-  // Upgrade credit banner
-  const cnt = ownedCount();
-  const banner = document.getElementById('upgrade-credit-banner');
-  if (banner && !USER.allAccess && cnt > 0) {
-    const credit = cnt * 3000;
-    const price = Math.max(0, 13000 - credit);
-    banner.style.display = 'block';
-    const t = document.getElementById('upgrade-credit-title');
-    const d = document.getElementById('upgrade-credit-desc');
-    const ap = document.getElementById('upgrade-already-paid');
-    const fp = document.getElementById('upgrade-final-price');
-    if(t) t.textContent = 'Upgrade to All Access';
-    if(d) d.textContent = `You already own ${cnt} campus${cnt>1?'es':''}. Upgrade to All Access — we'll credit your KSh ${credit.toLocaleString()} toward the full plan.`;
-    if(ap) ap.textContent = `KSh ${credit.toLocaleString()}`;
-    if(fp) fp.textContent = `KSh ${price.toLocaleString()}`;
-  } else if (banner) { banner.style.display = 'none'; }
+  document.getElementById('purchase-steps').style.display = 'block';
+  document.getElementById('checkout-section').style.display = 'none';
+  document.getElementById('pay-success').style.display = 'none';
+  renderPurchaseSelection();
   updXP();
 }
 
-function selectPlan(planId) {
-  _selectedPlan = planId;
-  // Highlight selected card
-  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
-  const card = document.getElementById('plan-' + planId);
-  if (card) card.classList.add('selected');
-  // Update checkout section
-  const plan = PLANS[planId];
-  if (!plan) return;
-  // Calculate price (upgrade credit)
-  let price = plan.price;
-  if (planId === 'all' && !USER.allAccess) {
-    const cnt = ownedCount();
-    if (cnt > 0) { price = Math.max(0, 13000 - (cnt * 3000)); }
+function renderPurchaseSelection() {
+  const plan = _selectedPlan ? PLANS[_selectedPlan] : null;
+  document.querySelectorAll('.tier-card').forEach(card => {
+    card.classList.toggle('selected', card.id === `plan-${_selectedPlan}`);
+  });
+  document.querySelectorAll('.campus-option').forEach(card => {
+    const id = card.id.replace('campus-option-', '');
+    card.classList.toggle('selected', _selectedCampuses.has(id));
+  });
+  const limitLabel = document.getElementById('campus-limit');
+  if (limitLabel) {
+    limitLabel.textContent = plan
+      ? `${plan.title} includes ${plan.campusLimit === 1 ? '1 campus' : `up to ${plan.campusLimit} campuses`}.`
+      : 'Choose a plan to see your campus limit.';
   }
-  const checkoutSec = document.getElementById('checkout-section');
+  const selectedNames = [..._selectedCampuses].map(id => CAMPUS_META[id]?.name).filter(Boolean);
+  const planName = document.getElementById('summary-plan');
+  const campusName = document.getElementById('summary-campus');
+  const total = document.getElementById('summary-total');
+  const continueButton = document.getElementById('continue-payment');
+  if (planName) planName.textContent = plan?.title || 'Choose a plan';
+  if (campusName) campusName.textContent = selectedNames.join(', ') || 'Choose a campus';
+  if (total) total.innerHTML = `KSh ${(plan?.price || 0).toLocaleString()} <small>/ month</small>`;
+  if (continueButton) {
+    continueButton.disabled = !plan || selectedNames.length === 0 || selectedNames.length > plan.campusLimit;
+  }
   const planNameEl = document.getElementById('checkout-plan-name');
   const planFeatEl = document.getElementById('checkout-plan-features');
-  const priceEl    = document.getElementById('checkout-price');
-  const btnTxt     = document.getElementById('pay-btn-txt');
-  if (checkoutSec) checkoutSec.style.display = 'block';
-  if (planNameEl)  planNameEl.textContent  = plan.title;
-  if (planFeatEl)  planFeatEl.textContent  = plan.features;
-  if (priceEl)     priceEl.textContent     = `KSh ${price.toLocaleString()}`;
-  if (btnTxt)      btnTxt.textContent      = `Pay KSh ${price.toLocaleString()} via M-Pesa →`;
-  scrollToCheckout();
+  const priceEl = document.getElementById('checkout-price');
+  const btnTxt = document.getElementById('pay-btn-txt');
+  if (planNameEl) planNameEl.textContent = plan?.title || 'Choose a plan';
+  if (planFeatEl) planFeatEl.textContent = plan ? `${plan.features} · ${selectedNames.join(', ')}` : '';
+  if (priceEl) priceEl.textContent = `KSh ${(plan?.price || 0).toLocaleString()}`;
+  if (btnTxt) btnTxt.textContent = `Pay KSh ${(plan?.price || 0).toLocaleString()} via ${_paymentMethod === 'mpesa' ? 'M-Pesa' : 'Paystack'} →`;
+}
+
+function selectPlan(planId, preferredCampus) {
+  const plan = PLANS[planId];
+  if (!plan) {
+    console.error(`Unknown membership plan: ${planId}`);
+    return;
+  }
+  _selectedPlan = planId;
+  if (preferredCampus && CAMPUS_META[preferredCampus]) {
+    _selectedCampuses = new Set([preferredCampus]);
+  } else if (_selectedCampuses.size > plan.campusLimit) {
+    _selectedCampuses = new Set([..._selectedCampuses].slice(0, plan.campusLimit));
+  }
+  renderPurchaseSelection();
 }
 window.selectPlan = selectPlan;
+
+function togglePurchaseCampus(campusId) {
+  if (!CAMPUS_META[campusId]) {
+    console.error(`Unknown campus: ${campusId}`);
+    return;
+  }
+  if (!_selectedPlan) {
+    toast('Choose a plan before selecting a campus');
+    return;
+  }
+  if (_selectedCampuses.has(campusId)) {
+    _selectedCampuses.delete(campusId);
+  } else {
+    const limit = PLANS[_selectedPlan].campusLimit;
+    if (_selectedCampuses.size >= limit) {
+      toast(`The ${PLANS[_selectedPlan].title} plan includes ${limit === 1 ? '1 campus' : `up to ${limit} campuses`}`);
+      return;
+    }
+    _selectedCampuses.add(campusId);
+  }
+  renderPurchaseSelection();
+}
+window.togglePurchaseCampus = togglePurchaseCampus;
+
+function continueToPayment() {
+  const plan = _selectedPlan ? PLANS[_selectedPlan] : null;
+  if (!plan || _selectedCampuses.size === 0 || _selectedCampuses.size > plan.campusLimit) {
+    toast('Choose a plan and the included campus access first');
+    return;
+  }
+  const section = document.getElementById('checkout-section');
+  if (section) section.style.display = 'block';
+  renderPurchaseSelection();
+  scrollToCheckout();
+}
+window.continueToPayment = continueToPayment;
 
 function scrollToCheckout() {
   setTimeout(() => {
@@ -5845,43 +5873,34 @@ function scrollToCheckout() {
 window.scrollToCheckout = scrollToCheckout;
 
 function selM(m){
+  _paymentMethod = m;
   document.getElementById('pm-mpesa').classList.toggle('sel',m==='mpesa');
   document.getElementById('pm-paystack').classList.toggle('sel',m==='paystack');
   document.getElementById('mpesa-sec').style.display=m==='mpesa'?'block':'none';
   document.getElementById('paystack-sec').style.display=m==='paystack'?'block':'none';
-  const plan = _selectedPlan ? PLANS[_selectedPlan] : null;
-  let price = plan ? plan.price : 3000;
-  if (_selectedPlan === 'all' && !USER.allAccess) {
-    const cnt = ownedCount();
-    if (cnt > 0) price = Math.max(0, 13000 - (cnt * 3000));
-  }
-  const btnTxt = document.getElementById('pay-btn-txt');
-  if (btnTxt) btnTxt.textContent = `Pay KSh ${price.toLocaleString()} via ${m==='mpesa'?'M-Pesa':'Paystack'} →`;
+  renderPurchaseSelection();
 }
 window.selM = selM;
 
 async function procPay(btn){
-  if (!_selectedPlan) { toast('Please select a plan first'); return; }
+  const plan = _selectedPlan ? PLANS[_selectedPlan] : null;
+  if (!plan || _selectedCampuses.size === 0 || _selectedCampuses.size > plan.campusLimit) {
+    toast('Choose a plan and the included campus access first');
+    return;
+  }
   btn.classList.add('loading'); btn.disabled = true;
   // Simulate payment API call
   await new Promise(r => setTimeout(r, 2500));
   btn.classList.remove('loading'); btn.disabled = false;
-  // Unlock the campus
-  const plan = PLANS[_selectedPlan];
-  if (_selectedPlan === 'all') {
-    USER.allAccess = true;
-    Object.keys(USER.campuses).forEach(k => USER.campuses[k] = true);
-  } else {
-    USER.campuses[plan.campus] = true;
-  }
+  USER.membership = _selectedPlan;
+  _selectedCampuses.forEach(id => { USER.campuses[id] = true; });
   saveUser();
   // Show success
   document.getElementById('checkout-section').style.display = 'none';
-  document.getElementById('campus-plan-list').style.display = 'none';
-  document.getElementById('upgrade-credit-banner').style.display = 'none';
+  document.getElementById('purchase-steps').style.display = 'none';
   document.getElementById('pay-success').style.display = 'block';
   const spn = document.getElementById('success-plan-name');
-  if (spn) spn.textContent = plan.title + ' — Unlocked';
+  if (spn) spn.textContent = `${plan.title} · ${[..._selectedCampuses].map(id => CAMPUS_META[id].name).join(', ')} — Unlocked`;
   awardXP(50, `${plan.title} unlocked 🔓`);
 }
 window.procPay = procPay;
@@ -5921,7 +5940,7 @@ const CAMPUS_IDS = {
 function sCampus(id, btn) {
   if (!hasCampus(id)) {
     toast(`Unlock ${CAMPUS_META[id].name} to access this campus`);
-    setTimeout(() => { goTo('payment'); selectPlan(id); }, 600);
+    setTimeout(() => { goTo('payment'); selectPlan('hustle', id); }, 600);
     return;
   }
   document.querySelectorAll('#page-campus .tab').forEach(t => t.classList.remove('active'));
