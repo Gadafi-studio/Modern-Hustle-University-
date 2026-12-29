@@ -6460,10 +6460,38 @@ async function completeLesson(){
 window.completeLesson=completeLesson;
 
 // ── LIKE ──────────────────────────────────
-function tLike(btn){
-  const s=btn.querySelector('span');if(!s)return;
-  if(btn.classList.contains('liked')){btn.classList.remove('liked');s.textContent=parseInt(s.textContent)-1}
-  else{btn.classList.add('liked');s.textContent=parseInt(s.textContent)+1;awardXP(2,'Liked a win')}
+async function tLike(btn, submissionId){
+  if (!currentUserId || !currentSession || !db) {
+    toast('Please log in to react to community wins');
+    return;
+  }
+  if (!submissionId || btn.dataset.busy === 'true') return;
+  btn.dataset.busy = 'true';
+  btn.disabled = true;
+  try {
+    const { data, error } = await db.rpc('toggle_win_fire', { p_submission_id: submissionId });
+    if (error) throw error;
+    const result = data || {};
+    btn.classList.toggle('liked', !!result.liked);
+    const countEl = btn.querySelector('span');
+    if (countEl) countEl.textContent = String(Number(result.count || 0));
+    if (result.xp_awarded) {
+      // XP is awarded inside the database transaction; read the authoritative total.
+      const { data: profile, error: profileError } = await db.from('profiles').select('total_xp').eq('id', currentUserId).single();
+      if (profileError) throw profileError;
+      S.xp = Number(profile?.total_xp || 0);
+      save(); updXP();
+      toast('+2 XP — Liked a win');
+    } else {
+      toast(result.liked ? 'Fire added' : 'Fire removed');
+    }
+  } catch (err) {
+    console.error('Failed to react to win:', err.message);
+    toast(err.message || 'Could not update reaction');
+  } finally {
+    btn.dataset.busy = 'false';
+    btn.disabled = false;
+  }
 }
 window.tLike=tLike;
 
@@ -6602,6 +6630,22 @@ async function loadRealWins() {
       profileMap[profile.id] = profile;
     });
 
+    // Load persisted reactions so the count and the user's own Fire state survive navigation.
+    const winIds = realWins.map(row => row.id);
+    const { data: reactionRows, error: reactionError } = await db
+      .from('win_reactions')
+      .select('submission_id, user_id, is_active')
+      .in('submission_id', winIds);
+    if (reactionError) throw reactionError;
+    const reactionStats = {};
+    (reactionRows || []).forEach(reaction => {
+      if (!reaction.is_active) return;
+      const stat = reactionStats[reaction.submission_id] || { count: 0, liked: false };
+      stat.count += 1;
+      if (reaction.user_id === currentUserId) stat.liked = true;
+      reactionStats[reaction.submission_id] = stat;
+    });
+
     const winsMarkup = realWins.map(row => {
       const meta = JSON.parse(row.feedback_notes || '{}');
       const profile = profileMap[row.user_id] || {};
@@ -6687,8 +6731,8 @@ async function loadRealWins() {
 
           <div class="wact">
 
-            <button class="wbtn" onclick="tLike(this)">
-              ▲ <span>0</span> Fire
+            <button class="wbtn ${reactionStats[row.id]?.liked ? 'liked' : ''}" data-busy="false" onclick="tLike(this, '${row.id}')">
+              ▲ <span>${reactionStats[row.id]?.count || 0}</span> Fire
             </button>
 
             <button class="wbtn">
