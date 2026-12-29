@@ -4323,7 +4323,18 @@ function buildDbLessonContent(lesson) {
   if (lesson.common_mistakes && lesson.common_mistakes.length) {
     html += '<h3>Common Mistakes to Watch For</h3>';
     lesson.common_mistakes.forEach(m => {
-      html += `<p><strong>${m.mistake}</strong><br/>${m.correction}</p>`;
+      const safe = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      if (typeof m === 'string' || typeof m === 'number') {
+        const mistakeText = safe(m).trim();
+        if (mistakeText) html += `<p><strong>${mistakeText}</strong></p>`;
+        return;
+      }
+      if (!m || typeof m !== 'object') return;
+      const mistake = safe(m.mistake || m.title || m.term || m.concept || m.description || '').trim();
+      const correction = safe(m.correction || m.solution || m.explanation || m.recommendation || '').trim();
+      if (mistake && correction) html += `<p><strong>${mistake}</strong><br/>${correction}</p>`;
+      else if (mistake) html += `<p><strong>${mistake}</strong></p>`;
+      else if (correction) html += `<p>${correction}</p>`;
     });
     html += '<div style="height:1px;background:var(--border);margin:1.5rem 0"></div>';
   }
