@@ -4141,6 +4141,76 @@ function renderSingleBlock(block, index, allBlocks) {
 
   switch (block.type) {
 
+    // Rich instructional blocks used by lessons stored in Supabase.
+    // Keep these data-driven types distinct so the authored lesson narrative is not dropped.
+    case 'hero': {
+      return `<section style="padding:1rem;margin:1rem 0;background:linear-gradient(135deg,rgba(200,255,0,.09),rgba(200,255,0,.02));border:1px solid rgba(200,255,0,.22);border-left:3px solid var(--lime)">
+        ${block.title ? `<h2 style="margin:.2rem 0 .65rem">${block.title}</h2>` : ''}
+        ${block.subtitle ? `<p style="font-size:1rem;color:var(--white);margin:.4rem 0">${block.subtitle}</p>` : ''}
+        ${block.learning_goal ? `<p style="font-size:.82rem;color:var(--muted);margin:.65rem 0 0"><strong>Learning goal:</strong> ${block.learning_goal}</p>` : ''}
+      </section>`;
+    }
+
+    case 'hook': {
+      return `<section style="margin:1.1rem 0;padding:1rem;background:var(--grey);border:1px solid var(--border);border-radius:3px">
+        ${block.title ? `<h3 style="margin-top:0">${block.title}</h3>` : ''}
+        ${block.prompt ? `<p style="color:var(--lime);font-weight:700">${block.prompt}</p>` : ''}
+        ${block.content ? `<p>${block.content}</p>` : ''}
+      </section>`;
+    }
+
+    case 'concept': {
+      return `<section style="margin:1.1rem 0">
+        ${block.title ? `<h3>${block.title}</h3>` : ''}
+        ${block.content ? `<p>${block.content}</p>` : ''}
+        ${block.example ? `<div style="margin:.75rem 0;padding:.75rem;background:var(--grey);border-left:3px solid rgba(0,180,255,.5)"><strong>Example:</strong> ${block.example}</div>` : ''}
+        ${block.key_point ? `<div style="margin:.75rem 0;padding:.75rem;background:rgba(200,255,0,.05);border-left:3px solid var(--lime)"><strong>Key point:</strong> ${block.key_point}</div>` : ''}
+        ${block.builder_tip ? `<div style="margin:.75rem 0;padding:.75rem;background:var(--grey);border-left:3px solid rgba(0,180,255,.5)"><strong>Builder tip:</strong> ${block.builder_tip}</div>` : ''}
+        ${block.diagnostic_tip ? `<div style="margin:.75rem 0;padding:.75rem;background:var(--grey);border-left:3px solid rgba(255,180,0,.5)"><strong>Debugging tip:</strong> ${block.diagnostic_tip}</div>` : ''}
+      </section>`;
+    }
+
+    case 'visual': {
+      const steps = Array.isArray(block.steps) ? block.steps : [];
+      return `<section style="margin:1.2rem 0;padding:1rem;background:var(--grey);border:1px solid var(--border)">
+        ${block.title ? `<h3 style="margin-top:0">${block.title}</h3>` : ''}
+        ${steps.length ? `<div style="display:flex;flex-direction:column;gap:.4rem;margin:.8rem 0">${steps.map((step,si)=>`<div style="display:flex;align-items:center;gap:.65rem;padding:.65rem .75rem;background:var(--grey2);border:1px solid rgba(200,255,0,.18);border-radius:3px"><span style="font-family:var(--fm);font-size:.7rem;color:var(--lime);min-width:1.5rem">${si+1}</span><span style="font-weight:700;color:var(--white)">${step}</span></div>${si<steps.length-1?'<div style="text-align:center;color:var(--lime);font-size:1rem">↓</div>':''}`).join('')}</div>` : ''}
+        ${block.caption ? `<p style="font-size:.8rem;color:var(--muted)">${block.caption}</p>` : ''}
+      </section>`;
+    }
+
+    case 'case': {
+      return `<section style="margin:1.2rem 0;padding:1rem;background:var(--grey);border:1px solid rgba(0,180,255,.25);border-left:3px solid rgba(0,180,255,.6)">
+        ${block.title ? `<h3 style="margin-top:0">${block.title}</h3>` : ''}
+        ${block.content ? `<p>${block.content}</p>` : ''}
+        ${block.question ? `<p style="color:var(--lime);font-weight:700;margin-top:.8rem">Think it through: ${block.question}</p>` : ''}
+      </section>`;
+    }
+
+    case 'diagnostic': {
+      return `<section style="margin:1.2rem 0;padding:1rem;background:rgba(255,180,0,.045);border:1px solid rgba(255,180,0,.2);border-left:3px solid rgba(255,180,0,.6)">
+        ${block.title ? `<h3 style="margin-top:0">${block.title}</h3>` : ''}
+        ${block.content ? `<p>${block.content}</p>` : ''}
+        ${block.flow ? `<p style="font-weight:700;color:var(--white)">${block.flow}</p>` : ''}
+      </section>`;
+    }
+
+    case 'reflection': {
+      return `<section style="margin:1.2rem 0;padding:1rem;background:rgba(200,255,0,.04);border:1px solid rgba(200,255,0,.2);border-left:3px solid var(--lime)">
+        ${block.title ? `<h3 style="margin-top:0">${block.title}</h3>` : ''}
+        ${block.prompt ? `<p style="font-weight:700;color:var(--white)">${block.prompt}</p>` : ''}
+        ${block.success_signal ? `<p style="font-size:.82rem;color:var(--muted)"><strong>You'll know you've got it when:</strong> ${block.success_signal}</p>` : ''}
+      </section>`;
+    }
+
+    case 'next': {
+      return `<section style="margin:1.2rem 0;padding:1rem;background:var(--grey);border:1px solid var(--border)">
+        ${block.title ? `<h3 style="margin-top:0">${block.title}</h3>` : ''}
+        ${block.content ? `<p>${block.content}</p>` : ''}
+        ${block.preview ? `<p style="color:var(--lime);font-weight:700">Up next: ${block.preview}</p>` : ''}
+      </section>`;
+    }
+
     case 'heading': {
       const tag = block.level === 2 ? 'h2' : 'h3';
       return `<${tag}>${block.text}</${tag}>`;
