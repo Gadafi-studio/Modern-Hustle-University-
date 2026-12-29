@@ -3971,6 +3971,24 @@ function resetLessonUI() {
     .forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
 }
 
+// Normalize key-concept data from both supported database shapes:
+// 1) objects: { term, definition }
+// 2) strings: "Internet and Web"
+function lessonConceptHtml(concept) {
+  const safe = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  if (typeof concept === 'string' || typeof concept === 'number') {
+    const text = safe(concept).trim();
+    return text ? text : '';
+  }
+  if (!concept || typeof concept !== 'object') return '';
+  const term = safe(concept.term || concept.concept || concept.title || concept.name || '').trim();
+  const definition = safe(concept.definition || concept.description || concept.explanation || concept.details || '').trim();
+  if (term && definition) return '<strong>' + term + ':</strong> ' + definition;
+  if (term) return '<strong>' + term + '</strong>';
+  if (definition) return definition;
+  return '';
+}
+
 // ── RENDER: SUPABASE LESSON (full new schema) ──
 function renderLessonFromDb(lesson) {
   // currentLesson holds a normalized shape so quiz/tutor/task functions work the same either way
@@ -3982,7 +4000,7 @@ function renderLessonFromDb(lesson) {
     total: 7, // update as module lesson counts are finalized
     title: lesson.title,
     objective: lesson.objective,
-    content: `<p>${(lesson.key_concepts || []).map(k => `<strong>${k.term}:</strong> ${k.definition}`).join('</p><p>')}</p>`,
+    content: `<p>${(Array.isArray(lesson.key_concepts) ? lesson.key_concepts : []).map(lessonConceptHtml).filter(Boolean).join('</p><p>')}</p>`,
     contentLoaded: Boolean((lesson.lesson_body && String(lesson.lesson_body).trim()) || (Array.isArray(lesson.lesson_blocks) && lesson.lesson_blocks.length)),
     task: lesson.task,
     quiz: lesson.quiz,
@@ -4295,7 +4313,8 @@ function buildDbLessonContent(lesson) {
   if (lesson.key_concepts && lesson.key_concepts.length) {
     html += '<h3>Key Concepts — Start Here</h3><div class="kps">';
     lesson.key_concepts.forEach(k => {
-      html += `<div class="kp"><div class="kpd">✓</div><strong>${k.term}:</strong> ${k.definition}</div>`;
+      const conceptHtml = lessonConceptHtml(k);
+      if (conceptHtml) html += `<div class="kp"><div class="kpd">✓</div>${conceptHtml}</div>`;
     });
     html += '</div>';
   }
