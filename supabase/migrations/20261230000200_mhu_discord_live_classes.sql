@@ -28,31 +28,8 @@ create index if not exists live_class_publications_session_idx
 
 alter table public.live_class_publications enable row level security;
 
--- Replace the previous broad authenticated SELECT policy on live sessions with
--- campus entitlement, active mentor assignment, or administrator access.
-drop policy if exists "Authenticated users can view live sessions" on public.live_sessions;
-drop policy if exists "MHU eligible users can view live sessions" on public.live_sessions;
-create policy "MHU eligible users can view live sessions"
-  on public.live_sessions for select to authenticated
-  using (
-    exists (
-      select 1 from public.campus_access ca
-      where ca.user_id = (select auth.uid())
-        and ca.campus_id = live_sessions.campus_id
-        and ca.status = 'active'
-        and (ca.expires_at is null or ca.expires_at > now())
-    )
-    or exists (
-      select 1 from public.campus_mentors cm
-      where cm.mentor_id = (select auth.uid())
-        and cm.campus_id = live_sessions.campus_id
-        and cm.status = 'active'
-    )
-    or exists (
-      select 1 from public.profiles p
-      where p.id = (select auth.uid()) and p.role = 'admin'
-    )
-  );
+-- Preserve the existing authenticated schedule visibility policy. Enrollment/payment
+-- gating is not fully live yet, so the schedule remains discoverable to signed-in students.
 
 drop policy if exists "MHU mentors and admins can create live sessions" on public.live_sessions;
 create policy "MHU mentors and admins can create live sessions"
@@ -113,29 +90,7 @@ drop policy if exists "MHU class publications visible to eligible users" on publ
 create policy "MHU class publications visible to eligible users"
   on public.live_class_publications for select to authenticated
   using (
-    is_published and exists (
-      select 1 from public.live_sessions ls
-      where ls.id = live_class_publications.live_session_id
-        and (
-          exists (
-            select 1 from public.campus_access ca
-            where ca.user_id = (select auth.uid())
-              and ca.campus_id = ls.campus_id
-              and ca.status = 'active'
-              and (ca.expires_at is null or ca.expires_at > now())
-          )
-          or exists (
-            select 1 from public.campus_mentors cm
-            where cm.mentor_id = (select auth.uid())
-              and cm.campus_id = ls.campus_id
-              and cm.status = 'active'
-          )
-          or exists (
-            select 1 from public.profiles p
-            where p.id = (select auth.uid()) and p.role = 'admin'
-          )
-        )
-    )
+    is_published
     or created_by = (select auth.uid())
     or exists (
       select 1 from public.live_sessions ls
