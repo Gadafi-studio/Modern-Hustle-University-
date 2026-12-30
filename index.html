@@ -242,6 +242,21 @@ select.fp{appearance:none;cursor:pointer}textarea.fp{resize:vertical;min-height:
   line-height:1.4;
 }
 
+.mentor-planner-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-bottom:1rem}
+.mentor-planner-field{display:flex;flex-direction:column;gap:.3rem}
+.mentor-planner-field.full{grid-column:1/-1}
+.mentor-planner-field label{font-family:var(--fm);font-size:.45rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.mentor-planner-field input,.mentor-planner-field select,.mentor-planner-field textarea{width:100%;background:var(--panel);color:var(--white);border:1px solid var(--border);padding:.65rem;font:inherit;font-size:.72rem;border-radius:0;min-width:0}
+.mentor-planner-field textarea{min-height:76px;resize:vertical}
+.mentor-planner-actions{display:flex;flex-wrap:wrap;gap:.55rem;grid-column:1/-1}
+.mentor-planner-list{display:flex;flex-direction:column;gap:.55rem}
+.mentor-activity-card{background:var(--panel);border:1px solid var(--border);padding:.75rem}
+.mentor-activity-top{display:flex;justify-content:space-between;gap:.7rem;align-items:flex-start}
+.mentor-activity-title{font-family:var(--fd);font-size:.85rem;font-weight:800;text-transform:uppercase}
+.mentor-activity-meta{font-family:var(--fm);font-size:.45rem;color:var(--muted);letter-spacing:.06em;margin-top:.25rem}
+.mentor-activity-description{font-size:.68rem;color:var(--muted);line-height:1.45;margin-top:.45rem}
+.mentor-activity-status{font-family:var(--fm);font-size:.43rem;color:var(--lime);border:1px solid var(--lb);padding:.2rem .35rem;white-space:nowrap;text-transform:uppercase}
+@media(max-width:560px){.mentor-planner-form{grid-template-columns:1fr}.mentor-planner-field.full{grid-column:auto}.mentor-planner-actions{grid-column:auto}}
 .mentor-session{
   display:flex;
   align-items:center;
@@ -1451,6 +1466,32 @@ AI & Automation · Digital Business · App Building · Content creation· Forex 
       </div>
 
     </div>
+
+    <!-- WEEKLY LEARNING PLANNER — HYBRID COHORTS -->
+    <section class="mentor-section" id="mentor-weekly-planner">
+      <div class="mentor-section-title">[ Weekly Learning Planner · Hybrid Cohorts ]</div>
+      <p class="mentor-subtitle" style="margin:0 0 .9rem">Create a cohort or publish a campus-wide/cohort activity. Wednesday Lesson Drops can follow the curriculum sequence or use a mentor-selected lesson.</p>
+      <div class="mentor-planner-form">
+        <div class="mentor-planner-field"><label for="mentor-new-cohort-name">New Cohort Name</label><input id="mentor-new-cohort-name" placeholder="e.g. Digital Business · January Cohort"></div>
+        <div class="mentor-planner-field"><label for="mentor-new-cohort-start">Cohort Start Date</label><input id="mentor-new-cohort-start" type="date"></div>
+        <div class="mentor-planner-field"><label for="mentor-new-cohort-end">Cohort End Date (optional)</label><input id="mentor-new-cohort-end" type="date"></div>
+        <div class="mentor-planner-actions"><button class="bl sm" type="button" onclick="mentorCreateCohort()">+ Create Cohort</button></div>
+      </div>
+      <div class="mentor-planner-form" style="border-top:1px solid var(--border);padding-top:1rem">
+        <div class="mentor-planner-field"><label for="mentor-activity-cohort">Audience</label><select id="mentor-activity-cohort"><option value="">Campus-wide · optional for self-paced learners</option></select></div>
+        <div class="mentor-planner-field"><label for="mentor-activity-type">Activity Type</label><select id="mentor-activity-type" onchange="mentorToggleLessonMode()"><option value="field_report">Monday · Field Report</option><option value="lesson_drop">Wednesday · Lesson Drop</option><option value="wins_board">Friday · Wins Board</option><option value="peer_review">Sunday · Peer Review</option></select></div>
+        <div class="mentor-planner-field" id="mentor-lesson-mode-field"><label for="mentor-lesson-mode">Wednesday Lesson Selection</label><select id="mentor-lesson-mode" onchange="mentorToggleLessonMode()"><option value="sequence">Suggested next lesson · sequence</option><option value="manual">Mentor chooses lesson · manual</option></select></div>
+        <div class="mentor-planner-field" id="mentor-lesson-select-field" style="display:none"><label for="mentor-activity-lesson">Select Curriculum Lesson</label><select id="mentor-activity-lesson"></select></div>
+        <div class="mentor-planner-field full"><label for="mentor-activity-title">Activity Title</label><input id="mentor-activity-title" placeholder="A clear, actionable title"></div>
+        <div class="mentor-planner-field full"><label for="mentor-activity-description">Instructions / Description</label><textarea id="mentor-activity-description" placeholder="Explain what students should learn, build, submit, or review."></textarea></div>
+        <div class="mentor-planner-field"><label for="mentor-activity-publish">Publish At (optional schedule)</label><input id="mentor-activity-publish" type="datetime-local"></div>
+        <div class="mentor-planner-field"><label for="mentor-activity-due">Deadline (optional)</label><input id="mentor-activity-due" type="datetime-local"></div>
+        <div class="mentor-planner-field"><label for="mentor-activity-xp">XP Reward (0–1000)</label><input id="mentor-activity-xp" type="number" min="0" max="1000" step="1" value="20"></div>
+        <div class="mentor-planner-actions"><button class="bl sm" type="button" onclick="mentorCreateWeeklyActivity()">Publish / Schedule Activity</button><button class="bg sm" type="button" onclick="mentorResetActivityForm()">Clear Form</button></div>
+      </div>
+      <div class="mentor-section-title" style="margin-top:1rem">[ Activities for Assigned Campus ]</div>
+      <div id="mentor-weekly-activities" class="mentor-planner-list"><div class="mentor-empty">Loading weekly activities...</div></div>
+    </section>
 
     <!-- MENTOR ACTIONS -->
 
@@ -5178,6 +5219,8 @@ async function loadMentorDashboard() {
       lessonsEl.textContent =
         lessons.length;
 
+    await loadWeeklyPlanner(campus.id, lessons);
+
     /* ------------------------------------------
        5. LOAD CAMPUS LIVE SESSIONS
        ------------------------------------------ */
@@ -5297,6 +5340,133 @@ async function loadMentorDashboard() {
   }
 }
 
+
+// ── MHU HYBRID WEEKLY LEARNING PLANNER ────────────────
+let mentorPlannerCampusId = null;
+let mentorPlannerLessons = [];
+let mentorPlannerCohorts = [];
+
+async function loadWeeklyPlanner(campusId, lessons) {
+  mentorPlannerCampusId = campusId;
+  mentorPlannerLessons = Array.isArray(lessons) ? lessons : [];
+  const cohortSelect = document.getElementById('mentor-activity-cohort');
+  const lessonSelect = document.getElementById('mentor-activity-lesson');
+  const list = document.getElementById('mentor-weekly-activities');
+  if (!cohortSelect || !lessonSelect || !list) return;
+  try {
+    const [{ data: cohorts, error: cohortError }, { data: activities, error: activityError }] = await Promise.all([
+      db.from('cohorts').select('id,name,status,start_date,end_date').eq('campus_id', campusId).order('created_at', { ascending: false }),
+      db.from('weekly_activities').select('id,title,activity_type,lesson_assignment_mode,lesson_id,cohort_id,description,publish_at,due_at,status,xp_reward,created_at').eq('campus_id', campusId).order('publish_at', { ascending: false })
+    ]);
+    if (cohortError) throw cohortError;
+    if (activityError) throw activityError;
+    mentorPlannerCohorts = cohorts || [];
+    const selectedCohort = cohortSelect.value;
+    cohortSelect.innerHTML = '<option value="">Campus-wide · optional for self-paced learners</option>' +
+      mentorPlannerCohorts.map(cohort => '<option value="' + escapeHtml(cohort.id) + '">' + escapeHtml(cohort.name) + ' · ' + escapeHtml(cohort.status) + '</option>').join('');
+    if (selectedCohort && mentorPlannerCohorts.some(cohort => cohort.id === selectedCohort)) cohortSelect.value = selectedCohort;
+    lessonSelect.innerHTML = mentorPlannerLessons.map(lesson => '<option value="' + escapeHtml(lesson.id) + '">' + escapeHtml((lesson.module_title ? lesson.module_title + ' · ' : '') + lesson.title) + '</option>').join('');
+    if (!mentorPlannerLessons.length) lessonSelect.innerHTML = '<option value="">No lessons found in assigned campus</option>';
+    renderMentorWeeklyActivities(activities || []);
+    mentorToggleLessonMode();
+  } catch (err) {
+    console.error('Weekly planner load failed:', err);
+    list.innerHTML = '<div class="mentor-empty">Could not load weekly activities: ' + escapeHtml(err.message || 'Database error') + '</div>';
+  }
+}
+
+function renderMentorWeeklyActivities(activities) {
+  const list = document.getElementById('mentor-weekly-activities');
+  if (!list) return;
+  if (!activities.length) { list.innerHTML = '<div class="mentor-empty">No weekly activities yet. Create the first one above.</div>'; return; }
+  const labels = {field_report:'MON · FIELD REPORT',lesson_drop:'WED · LESSON DROP',wins_board:'FRI · WINS BOARD',peer_review:'SUN · PEER REVIEW'};
+  list.innerHTML = activities.slice(0,30).map(activity => {
+    const publish = activity.publish_at ? new Date(activity.publish_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}) : 'Publish immediately';
+    const due = activity.due_at ? new Date(activity.due_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}) : 'No deadline';
+    const cohort = mentorPlannerCohorts.find(item => item.id === activity.cohort_id);
+    const lesson = mentorPlannerLessons.find(item => item.id === activity.lesson_id);
+    return '<article class="mentor-activity-card"><div class="mentor-activity-top"><div><div class="mentor-activity-title">' + escapeHtml(activity.title || 'Weekly activity') + '</div><div class="mentor-activity-meta">' + escapeHtml(labels[activity.activity_type] || activity.activity_type) + ' · ' + escapeHtml(cohort ? cohort.name : 'CAMPUS-WIDE') + (lesson ? ' · ' + escapeHtml(lesson.title) : '') + '</div></div><span class="mentor-activity-status">' + escapeHtml(activity.status) + '</span></div>' + (activity.description ? '<div class="mentor-activity-description">' + escapeHtml(activity.description) + '</div>' : '') + '<div class="mentor-activity-meta">Release: ' + escapeHtml(publish) + ' · Deadline: ' + escapeHtml(due) + ' · Reward: ' + Number(activity.xp_reward || 0) + ' XP</div></article>';
+  }).join('');
+}
+
+function mentorToggleLessonMode() {
+  const mode = document.getElementById('mentor-lesson-mode');
+  const field = document.getElementById('mentor-lesson-select-field');
+  const type = document.getElementById('mentor-activity-type');
+  if (!mode || !field || !type) return;
+  field.style.display = type.value === 'lesson_drop' && mode.value === 'manual' ? '' : 'none';
+  const modeField = document.getElementById('mentor-lesson-mode-field');
+  if (modeField) modeField.style.display = type.value === 'lesson_drop' ? '' : 'none';
+}
+
+function mentorResetActivityForm() {
+  ['mentor-activity-title','mentor-activity-description','mentor-activity-publish','mentor-activity-due'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  const xp = document.getElementById('mentor-activity-xp'); if (xp) xp.value = '20';
+  const type = document.getElementById('mentor-activity-type'); if (type) type.value = 'field_report';
+  const mode = document.getElementById('mentor-lesson-mode'); if (mode) mode.value = 'sequence';
+  mentorToggleLessonMode();
+}
+
+async function mentorCreateCohort() {
+  if (!mentorPlannerCampusId || !currentUserId) { toast('Mentor campus is not loaded.'); return; }
+  const nameEl = document.getElementById('mentor-new-cohort-name');
+  const startEl = document.getElementById('mentor-new-cohort-start');
+  const endEl = document.getElementById('mentor-new-cohort-end');
+  const name = (nameEl.value || '').trim();
+  if (!name) { toast('Enter a cohort name first.'); nameEl.focus(); return; }
+  if (startEl.value && endEl.value && endEl.value < startEl.value) { toast('Cohort end date cannot precede its start date.'); return; }
+  try {
+    const { error } = await db.from('cohorts').insert({campus_id:mentorPlannerCampusId,name,start_date:startEl.value||null,end_date:endEl.value||null,status:'active',created_by:currentUserId,timezone:'Africa/Nairobi'});
+    if (error) throw error;
+    nameEl.value=''; startEl.value=''; endEl.value='';
+    toast('Cohort created.');
+    await loadWeeklyPlanner(mentorPlannerCampusId,mentorPlannerLessons);
+  } catch(err) { console.error('Cohort creation failed:',err); toast('Could not create cohort: '+(err.message||'Database error')); }
+}
+
+async function mentorCreateWeeklyActivity() {
+  if (!mentorPlannerCampusId || !currentUserId) { toast('Mentor campus is not loaded.'); return; }
+  const type=document.getElementById('mentor-activity-type').value;
+  const mode=document.getElementById('mentor-lesson-mode').value;
+  const cohortId=document.getElementById('mentor-activity-cohort').value||null;
+  const titleEl=document.getElementById('mentor-activity-title');
+  const descriptionEl=document.getElementById('mentor-activity-description');
+  const publishEl=document.getElementById('mentor-activity-publish');
+  const dueEl=document.getElementById('mentor-activity-due');
+  const xpEl=document.getElementById('mentor-activity-xp');
+  let lessonId=null, assignmentMode='manual';
+  if(type==='lesson_drop'){
+    assignmentMode=mode;
+    if(mode==='manual') lessonId=document.getElementById('mentor-activity-lesson').value||null;
+    else {
+      const {data:existing,error}=await db.from('weekly_activities').select('lesson_id,status').eq('campus_id',mentorPlannerCampusId).eq('activity_type','lesson_drop').not('lesson_id','is',null).neq('status','archived');
+      if(error){toast('Could not determine the next lesson: '+error.message);return;}
+      const linkedIds=new Set((existing||[]).map(item=>item.lesson_id));
+      const next=mentorPlannerLessons.find(lesson=>!linkedIds.has(lesson.id));
+      lessonId=next?next.id:(mentorPlannerLessons[mentorPlannerLessons.length-1]?.id||null);
+      if(!lessonId){toast('No curriculum lesson is available for this campus.');return;}
+    }
+  }
+  const title=(titleEl.value||'').trim()||(lessonId?(mentorPlannerLessons.find(item=>item.id===lessonId)?.title||'Wednesday Lesson Drop'):'');
+  if(!title){toast('Enter an activity title.');titleEl.focus();return;}
+  const xp=Number(xpEl.value||0);
+  if(!Number.isInteger(xp)||xp<0||xp>1000){toast('XP reward must be a whole number from 0 to 1000.');return;}
+  const publishAt=publishEl.value?new Date(publishEl.value).toISOString():new Date().toISOString();
+  const dueAt=dueEl.value?new Date(dueEl.value).toISOString():null;
+  if(dueAt&&new Date(dueAt)<new Date(publishAt)){toast('Deadline cannot precede publish time.');return;}
+  const status=new Date(publishAt)>new Date()?'scheduled':'published';
+  try{
+    const {error}=await db.from('weekly_activities').insert({campus_id:mentorPlannerCampusId,cohort_id:cohortId,lesson_id:lessonId,activity_type:type,lesson_assignment_mode:assignmentMode,title,description:(descriptionEl.value||'').trim()||null,instructions:{},resource_urls:[],publish_at:publishAt,due_at:dueAt,status,xp_reward:xp,created_by:currentUserId});
+    if(error)throw error;
+    toast(status==='scheduled'?'Activity scheduled.':'Activity published.');
+    mentorResetActivityForm();
+    await loadWeeklyPlanner(mentorPlannerCampusId,mentorPlannerLessons);
+  }catch(err){console.error('Weekly activity creation failed:',err);toast('Could not create activity: '+(err.message||'Database error'));}
+}
+window.mentorCreateCohort=mentorCreateCohort;
+window.mentorCreateWeeklyActivity=mentorCreateWeeklyActivity;
+window.mentorResetActivityForm=mentorResetActivityForm;
+window.mentorToggleLessonMode=mentorToggleLessonMode;
 
 function mentorOpenCampus() {
 
