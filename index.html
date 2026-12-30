@@ -5342,6 +5342,11 @@ async function loadMentorDashboard() {
 
 
 // ── MHU HYBRID WEEKLY LEARNING PLANNER ────────────────
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]));
+}
 let mentorPlannerCampusId = null;
 let mentorPlannerLessons = [];
 let mentorPlannerCohorts = [];
