@@ -242,6 +242,18 @@ select.fp{appearance:none;cursor:pointer}textarea.fp{resize:vertical;min-height:
   line-height:1.4;
 }
 
+.mhu-student-weekly{background:var(--grey);border:1px solid var(--border);border-left:3px solid var(--lime);padding:1rem;margin-bottom:1rem}
+.mhu-weekly-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;margin-bottom:.8rem}
+.mhu-weekly-title{font-family:var(--fd);font-size:1.35rem;font-weight:900;text-transform:uppercase;line-height:.95}
+.mhu-cohort-list,.mhu-weekly-activities{display:flex;flex-direction:column;gap:.55rem}
+.mhu-cohort-card,.mhu-weekly-card{background:var(--panel);border:1px solid var(--border);padding:.75rem}
+.mhu-weekly-card-title{font-family:var(--fd);font-size:.9rem;font-weight:800;text-transform:uppercase}
+.mhu-weekly-meta{font-family:var(--fm);font-size:.45rem;color:var(--muted);letter-spacing:.06em;margin-top:.25rem}
+.mhu-weekly-desc{font-size:.7rem;color:var(--muted);line-height:1.5;margin-top:.5rem;white-space:pre-wrap}
+.mhu-weekly-submit{display:grid;gap:.5rem;margin-top:.65rem}
+.mhu-weekly-submit textarea,.mhu-weekly-submit input{width:100%;background:var(--grey);color:var(--white);border:1px solid var(--border);padding:.65rem;font:inherit;font-size:.72rem}
+.mhu-weekly-submit textarea{min-height:78px;resize:vertical}
+.mhu-weekly-feedback{font-size:.68rem;color:var(--lime);line-height:1.45;margin-top:.5rem;white-space:pre-wrap}
 .mentor-planner-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-bottom:1rem}
 .mentor-planner-field{display:flex;flex-direction:column;gap:.3rem}
 .mentor-planner-field.full{grid-column:1/-1}
@@ -1272,6 +1284,15 @@ AI & Automation · Digital Business · App Building · Content creation· Forex 
         </div>
         <div id="daily-missions"></div>
       </div>
+      <!-- MHU HYBRID WEEKLY LEARNING -->
+      <section class="mhu-student-weekly" id="student-weekly-learning">
+        <div class="mhu-weekly-head">
+          <div><div class="mentor-kicker">[ Hybrid Learning · Weekly Rhythm ]</div><div class="mhu-weekly-title">This Week at MHU</div></div>
+          <button class="bg sm" type="button" onclick="loadStudentWeeklyLearning()">Refresh</button>
+        </div>
+        <div id="student-cohort-discovery" class="mhu-cohort-list"><div class="mentor-empty">Checking your cohort options…</div></div>
+        <div class="mhu-weekly-activities" id="student-weekly-activities"><div class="mentor-empty">Loading your weekly activities…</div></div>
+      </section>
       <div class="shead"><span class="stit">Continue Learning</span><button class="sea" onclick="goTo('campus')">View All →</button></div>
       <div class="nlc fu" id="dash-next-lesson-card" onclick="if(_dashNextLessonId) openLessonById(_dashNextLessonId)">
         <div class="nlt2" id="dash-next-lesson-label">[ Up Next · Forex &amp; Crypto · Level 1 ]</div>
@@ -5079,6 +5100,7 @@ function goTo(p){
     setTimeout(buildDailyMissions, 100);
     loadRealDashboard();
     loadRealWins();
+    loadStudentWeeklyLearning();
   }
 
   if(p==='profile') loadRealProfile();
@@ -5340,6 +5362,114 @@ async function loadMentorDashboard() {
   }
 }
 
+
+// ── STUDENT WEEKLY LEARNING + COHORT ENROLLMENT ─────────
+let studentWeeklyCohorts = [];
+let studentWeeklyMemberships = [];
+let studentWeeklyActivities = [];
+let studentWeeklySubmissions = [];
+
+async function loadStudentWeeklyLearning() {
+  const cohortEl=document.getElementById('student-cohort-discovery');
+  const activityEl=document.getElementById('student-weekly-activities');
+  if(!cohortEl||!activityEl)return;
+  if(!currentUserId){cohortEl.innerHTML='<div class="mentor-empty">Sign in to see cohort options.</div>';activityEl.innerHTML='';return;}
+  cohortEl.innerHTML='<div class="mentor-empty">Loading available cohorts…</div>';
+  activityEl.innerHTML='<div class="mentor-empty">Loading weekly activities…</div>';
+  try{
+    const [{data:cohorts,error:cohortErr},{data:memberships,error:membershipErr}] = await Promise.all([
+      db.from('cohorts').select('id,name,campus_id,start_date,end_date,campuses(title,slug)').eq('status','active').order('start_date',{ascending:true}),
+      db.from('cohort_memberships').select('id,cohort_id,status,role').eq('user_id',currentUserId).eq('role','student')
+    ]);
+    if(cohortErr)throw cohortErr;
+    if(membershipErr)throw membershipErr;
+    studentWeeklyCohorts=cohorts||[];
+    studentWeeklyMemberships=memberships||[];
+    renderStudentCohortDiscovery();
+
+    const [{data:activities,error:activityErr},{data:submissions,error:submissionErr}] = await Promise.all([
+      db.from('weekly_activities').select('id,campus_id,cohort_id,lesson_id,activity_type,title,description,instructions,publish_at,due_at,status,xp_reward,cohorts(name),lessons(title)').eq('status','published').order('publish_at',{ascending:true}),
+      db.from('activity_submissions').select('id,activity_id,status,content,proof_url,mentor_feedback,reviewed_at,submitted_at').eq('user_id',currentUserId)
+    ]);
+    if(activityErr)throw activityErr;
+    if(submissionErr)throw submissionErr;
+    studentWeeklyActivities=activities||[];
+    studentWeeklySubmissions=submissions||[];
+    renderStudentWeeklyActivities();
+  }catch(err){
+    console.error('Student weekly learning load failed:',err);
+    cohortEl.innerHTML='<div class="mentor-empty">Cohort options could not load: '+escapeHtml(err.message||'Database error')+'</div>';
+    activityEl.innerHTML='<div class="mentor-empty">Weekly activities could not load. Check campus access or try refreshing.</div>';
+  }
+}
+
+function renderStudentCohortDiscovery(){
+  const el=document.getElementById('student-cohort-discovery');if(!el)return;
+  const activeIds=new Set(studentWeeklyMemberships.filter(m=>m.status==='active').map(m=>m.cohort_id));
+  const openCohorts=studentWeeklyCohorts.filter(c=>!activeIds.has(c.id));
+  const joined=studentWeeklyCohorts.filter(c=>activeIds.has(c.id));
+  let html='';
+  if(joined.length)html+=joined.map(c=>'<article class="mhu-cohort-card"><div class="mhu-weekly-card-title">'+escapeHtml(c.name)+'</div><div class="mhu-weekly-meta">'+escapeHtml(c.campuses?.title||'MHU CAMPUS')+' · ENROLLED</div></article>').join('');
+  if(openCohorts.length)html+=openCohorts.map(c=>'<article class="mhu-cohort-card"><div class="mhu-weekly-head"><div><div class="mhu-weekly-card-title">'+escapeHtml(c.name)+'</div><div class="mhu-weekly-meta">'+escapeHtml(c.campuses?.title||'MHU CAMPUS')+(c.start_date?' · STARTS '+escapeHtml(c.start_date):'')+'</div></div><button class="bl sm" type="button" onclick="studentJoinCohort(\''+escapeHtml(c.id)+'\')">Join Cohort</button></div></article>').join('');
+  if(!html)html='<div class="mentor-empty">No active cohorts are currently available for your enrolled campuses. You can keep learning self-paced.</div>';
+  el.innerHTML=html;
+}
+
+function renderStudentWeeklyActivities(){
+  const el=document.getElementById('student-weekly-activities');if(!el)return;
+  if(!studentWeeklyActivities.length){el.innerHTML='<div class="mentor-empty">No published weekly activities for your enrolled campuses/cohorts yet. Your regular module-based lessons remain available.</div>';return;}
+  const labels={field_report:'MON · FIELD REPORT',lesson_drop:'WED · LESSON DROP',wins_board:'FRI · WINS BOARD',peer_review:'SUN · PEER REVIEW'};
+  el.innerHTML=studentWeeklyActivities.map(a=>{
+    const submission=studentWeeklySubmissions.find(s=>s.activity_id===a.id);
+    const contentText=submission?.content?.text_response||'';
+    const proof=submission?.proof_url||'';
+    const release=a.publish_at?new Date(a.publish_at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'Released';
+    const due=a.due_at?new Date(a.due_at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'No deadline';
+    const cohortName=a.cohorts?.name||'Campus-wide';
+    const status=submission?.status||'not_started';
+    const locked=['approved','rejected'].includes(status);
+    return '<article class="mhu-weekly-card"><div class="mhu-weekly-head"><div><div class="mhu-weekly-card-title">'+escapeHtml(a.title||labels[a.activity_type]||'Weekly activity')+'</div><div class="mhu-weekly-meta">'+escapeHtml(labels[a.activity_type]||a.activity_type)+' · '+escapeHtml(cohortName)+'</div></div><span class="mentor-activity-status">'+escapeHtml(status.replace('_',' '))+'</span></div>'+
+      (a.description?'<div class="mhu-weekly-desc">'+escapeHtml(a.description)+'</div>':'')+
+      '<div class="mhu-weekly-meta">Release: '+escapeHtml(release)+' · Due: '+escapeHtml(due)+' · Reward: '+Number(a.xp_reward||0)+' XP</div>'+
+      (submission?.mentor_feedback?'<div class="mhu-weekly-feedback">MENTOR FEEDBACK: '+escapeHtml(submission.mentor_feedback)+'</div>':'')+
+      (locked?'<div class="mhu-weekly-feedback">This submission is locked after review.</div>':'<form class="mhu-weekly-submit" onsubmit="studentSubmitWeeklyActivity(event,\''+escapeHtml(a.id)+'\')"><textarea id="student-weekly-text-'+escapeHtml(a.id)+'" placeholder="Write your practical response, reflection, or what you built…">'+escapeHtml(contentText)+'</textarea><input id="student-weekly-proof-'+escapeHtml(a.id)+'" type="url" placeholder="Optional proof link (prototype, document, screenshot URL)" value="'+escapeHtml(proof)+'"><button class="bl sm" type="submit">'+(submission?'Update / Resubmit Work':'Submit Work')+'</button></form>')+
+      '</article>';
+  }).join('');
+}
+
+async function studentJoinCohort(cohortId){
+  if(!currentUserId){toast('Please sign in to join a cohort.');return;}
+  try{
+    const {error}=await db.from('cohort_memberships').insert({cohort_id:cohortId,user_id:currentUserId,role:'student',status:'active'});
+    if(error)throw error;
+    toast('You joined the cohort. Weekly activities are now available.');
+    await loadStudentWeeklyLearning();
+  }catch(err){console.error('Cohort join failed:',err);toast('Could not join cohort: '+(err.message||'Check your active campus access.'));}
+}
+
+async function studentSubmitWeeklyActivity(event,activityId){
+  event.preventDefault();
+  if(!currentUserId){toast('Please sign in first.');return;}
+  const textEl=document.getElementById('student-weekly-text-'+activityId);
+  const proofEl=document.getElementById('student-weekly-proof-'+activityId);
+  const textResponse=(textEl?.value||'').trim();
+  const proofUrl=(proofEl?.value||'').trim()||null;
+  if(!textResponse&&!proofUrl){toast('Add a response or proof link before submitting.');return;}
+  const existing=studentWeeklySubmissions.find(s=>s.activity_id===activityId);
+  if(existing&&['approved','rejected'].includes(existing.status)){toast('This submission is locked after review.');return;}
+  try{
+    const payload={activity_id:activityId,user_id:currentUserId,content:{text_response:textResponse},proof_url:proofUrl,status:'submitted',submitted_at:new Date().toISOString()};
+    let result;
+    if(existing)result=await db.from('activity_submissions').update(payload).eq('id',existing.id);
+    else result=await db.from('activity_submissions').insert(payload);
+    if(result.error)throw result.error;
+    toast(existing?'Work updated and resubmitted.':'Work submitted for review.');
+    await loadStudentWeeklyLearning();
+  }catch(err){console.error('Weekly activity submission failed:',err);toast('Could not submit work: '+(err.message||'Database error'));}
+}
+window.loadStudentWeeklyLearning=loadStudentWeeklyLearning;
+window.studentJoinCohort=studentJoinCohort;
+window.studentSubmitWeeklyActivity=studentSubmitWeeklyActivity;
 
 // ── MHU HYBRID WEEKLY LEARNING PLANNER ────────────────
 function escapeHtml(value) {
