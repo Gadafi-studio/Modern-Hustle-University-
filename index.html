@@ -3352,6 +3352,252 @@ async function dbGetMyMentorAssignments(userId) {
 }
 
 
+
+// ── MHU DISCORD-FIRST LIVE CLASS HUB ──────────────────────────
+const MHU_LIVE_RESOURCE_TYPES = {
+  recording: 'Recording', slides: 'Slides', notes: 'Notes',
+  assignment: 'Assignment', link: 'Useful link', other: 'Other'
+};
+
+function mhuLiveEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]));
+}
+
+function mhuLiveHttpsUrl(value) {
+  try {
+    const url = new URL(String(value || '').trim());
+    return url.protocol === 'https:' ? url.href : '';
+  } catch { return ''; }
+}
+
+function mhuLiveDiscordUrl(value) {
+  const safe = mhuLiveHttpsUrl(value);
+  if (!safe) return '';
+  try {
+    const host = new URL(safe).hostname.toLowerCase();
+    return ['discord.com','www.discord.com','discord.gg','www.discord.gg'].includes(host) ? safe : '';
+  } catch { return ''; }
+}
+
+function mhuLiveDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Date to be confirmed';
+  return date.toLocaleString(undefined, {
+    weekday:'short', day:'numeric', month:'short', year:'numeric',
+    hour:'2-digit', minute:'2-digit'
+  });
+}
+
+async function loadMHUClassHub() {
+  const scheduleEl = document.getElementById('mhu-live-schedule');
+  const publicationsEl = document.getElementById('mhu-live-publications');
+  if (!scheduleEl || !publicationsEl) return;
+  if (!currentSession || !currentUserId || !db) {
+    scheduleEl.innerHTML = '<div class="wcard"><div class="wtxt">Please log in to view the MHU class schedule.</div><button class="bl" onclick="goTo(\'auth\')">Log in</button></div>';
+    publicationsEl.innerHTML = '<div class="wcard"><div class="wtxt">Sign in to access class materials.</div></div>';
+    return;
+  }
+
+  scheduleEl.innerHTML = '<div class="wcard"><div class="wtxt">Loading upcoming classes…</div></div>';
+  publicationsEl.innerHTML = '<div class="wcard"><div class="wtxt">Loading published materials…</div></div>';
+
+  try {
+    const [sessionsResult, resourcesResult, assignments, profile, campuses] = await Promise.all([
+      db.from('live_sessions')
+        .select('id,title,description,scheduled_at,duration_minutes,status,room_name,campus_id,lesson_id,mentor_id,discord_event_url,discord_channel_id,campuses(title),lessons(title)')
+        .order('scheduled_at', { ascending: true })
+        .limit(100),
+      db.from('live_class_publications')
+        .select('id,live_session_id,title,description,resource_type,resource_url,published_at,created_at,live_sessions(title)')
+        .eq('is_published', true)
+        .order('published_at', { ascending: false })
+        .limit(100),
+      dbGetMyMentorAssignments(currentUserId).catch(() => []),
+      dbGetProfile(currentUserId).catch(() => null),
+      dbGetCampuses().catch(() => [])
+    ]);
+
+    if (sessionsResult.error) throw sessionsResult.error;
+    if (resourcesResult.error) throw resourcesResult.error;
+
+    currentMentorAssignments = assignments || [];
+    currentMentorCampus = currentMentorAssignments[0] || null;
+    isCurrentUserMentor = currentMentorAssignments.length > 0;
+    const isAdmin = profile?.role === 'admin';
+    const canManage = isAdmin || isCurrentUserMentor;
+
+    const instructorTools = document.getElementById('mhu-live-instructor-tools');
+    if (instructorTools) instructorTools.style.display = canManage ? 'block' : 'none';
+
+    const sessions = sessionsResult.data || [];
+    const now = Date.now();
+    const upcoming = sessions.filter(session => {
+      const status = String(session.status || 'scheduled').toLowerCase();
+      return status !== 'cancelled' && (new Date(session.scheduled_at).getTime() >= now || status === 'live' || status === 'in_progress');
+    });
+
+    if (!upcoming.length) {
+      scheduleEl.innerHTML = '<div class="wcard"><div class="wtxt">No upcoming classes have been scheduled yet. Check back soon.</div></div>';
+    } else {
+      scheduleEl.innerHTML = upcoming.map(session => {
+        const campusName = session.campuses?.title || (campuses || []).find(c => c.id === session.campus_id)?.title || 'MHU Campus';
+        const lessonName = session.lessons?.title || 'Campus lesson';
+        const discordUrl = mhuLiveDiscordUrl(session.discord_event_url);
+        const status = String(session.status || 'scheduled').toLowerCase();
+        const statusLabel = status === 'live' || status === 'in_progress' ? 'LIVE NOW' : 'UPCOMING';
+        const joinAction = discordUrl
+          ? '<a class="bl" style="display:inline-block;text-align:center;padding:.7rem .9rem" href="' + mhuLiveEscape(discordUrl) + '" target="_blank" rel="noopener noreferrer">Join Discord class ↗</a>'
+          : '<span style="display:inline-block;padding:.7rem .9rem;border:1px solid var(--border);color:var(--muted);font-size:.72rem">Discord link pending</span>';
+        return '<article class="wcard" style="border:1px solid var(--border);display:flex;flex-direction:column;gap:.65rem">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><span style="font-family:var(--fm);font-size:.52rem;color:var(--lime);letter-spacing:.08em">' + mhuLiveEscape(statusLabel) + '</span><span style="font-size:.62rem;color:var(--muted)">' + mhuLiveEscape(campusName) + '</span></div>' +
+          '<h3 style="font-family:var(--fd);font-size:1.35rem;font-weight:800;text-transform:uppercase;line-height:1.05">' + mhuLiveEscape(session.title) + '</h3>' +
+          '<div style="font-size:.72rem;color:var(--muted);line-height:1.5">' + mhuLiveEscape(mhuLiveDate(session.scheduled_at)) + ' · ' + mhuLiveEscape(session.duration_minutes || 60) + ' min</div>' +
+          '<div style="font-size:.7rem;color:var(--dim)">Lesson: ' + mhuLiveEscape(lessonName) + '</div>' +
+          (session.description ? '<p style="font-size:.78rem;color:var(--muted);line-height:1.55">' + mhuLiveEscape(session.description) + '</p>' : '') +
+          '<div style="margin-top:auto;padding-top:.35rem">' + joinAction + '</div></article>';
+      }).join('');
+    }
+
+    const resources = resourcesResult.data || [];
+    if (!resources.length) {
+      publicationsEl.innerHTML = '<div class="wcard"><div class="wtxt">No class recordings or materials have been published yet.</div></div>';
+    } else {
+      publicationsEl.innerHTML = resources.map(resource => {
+        const safeUrl = mhuLiveHttpsUrl(resource.resource_url);
+        const classTitle = resource.live_sessions?.title || 'MHU Live Class';
+        const typeLabel = MHU_LIVE_RESOURCE_TYPES[resource.resource_type] || 'Resource';
+        const linkMarkup = safeUrl
+          ? '<a class="bg" style="display:inline-block;padding:.65rem .85rem" href="' + mhuLiveEscape(safeUrl) + '" target="_blank" rel="noopener noreferrer">Open resource ↗</a>'
+          : '<span style="font-size:.7rem;color:var(--muted)">Resource link unavailable</span>';
+        return '<article class="wcard" style="border:1px solid var(--border);display:flex;flex-direction:column;gap:.6rem">' +
+          '<div style="font-family:var(--fm);font-size:.52rem;color:var(--lime);letter-spacing:.08em">' + mhuLiveEscape(typeLabel) + '</div>' +
+          '<h3 style="font-family:var(--fd);font-size:1.15rem;font-weight:800;text-transform:uppercase">' + mhuLiveEscape(resource.title) + '</h3>' +
+          '<div style="font-size:.68rem;color:var(--muted)">' + mhuLiveEscape(classTitle) + '</div>' +
+          (resource.description ? '<p style="font-size:.75rem;color:var(--muted);line-height:1.5">' + mhuLiveEscape(resource.description) + '</p>' : '') +
+          '<div style="margin-top:auto">' + linkMarkup + '</div></article>';
+      }).join('');
+    }
+
+    if (canManage) {
+      const campusSelect = document.getElementById('mhu-live-campus');
+      if (campusSelect) {
+        const managedCampuses = isAdmin
+          ? campuses
+          : currentMentorAssignments.map(item => item.campuses).filter(Boolean);
+        const uniqueCampuses = [...new Map(managedCampuses.map(c => [c.id, c])).values()];
+        campusSelect.innerHTML = uniqueCampuses.map(c => '<option value="' + mhuLiveEscape(c.id) + '">' + mhuLiveEscape(c.title) + '</option>').join('');
+        await loadMHULiveLessons();
+      }
+
+      const classSelect = document.getElementById('mhu-live-publication-session');
+      if (classSelect) {
+        classSelect.innerHTML = sessions.length
+          ? sessions.map(session => '<option value="' + mhuLiveEscape(session.id) + '">' + mhuLiveEscape(session.title) + ' · ' + mhuLiveEscape(mhuLiveDate(session.scheduled_at)) + '</option>').join('')
+          : '<option value="">Schedule a class first</option>';
+      }
+    }
+  } catch (error) {
+    console.error('[MHU Live Hub] Could not load:', error);
+    scheduleEl.innerHTML = '<div class="wcard"><div class="wtxt">Could not load the class schedule. Please refresh and try again.</div></div>';
+    publicationsEl.innerHTML = '<div class="wcard"><div class="wtxt">Could not load class materials.</div></div>';
+    toast(error.message || 'Could not load MHU live classes.');
+  }
+}
+
+async function loadMHULiveLessons() {
+  const campusId = document.getElementById('mhu-live-campus')?.value;
+  const lessonSelect = document.getElementById('mhu-live-lesson');
+  if (!lessonSelect) return;
+  if (!campusId) {
+    lessonSelect.innerHTML = '<option value="">No campus available</option>';
+    return;
+  }
+  lessonSelect.innerHTML = '<option value="">Loading lessons…</option>';
+  try {
+    const lessons = await dbGetLessonsByCampus(campusId);
+    lessonSelect.innerHTML = lessons.length
+      ? lessons.map(lesson => '<option value="' + mhuLiveEscape(lesson.id) + '">' + mhuLiveEscape(lesson.module_title ? lesson.module_title + ' · ' : '') + mhuLiveEscape(lesson.title) + '</option>').join('')
+      : '<option value="">No lessons found for this campus</option>';
+  } catch (error) {
+    console.error('[MHU Live Hub] Lessons could not load:', error);
+    lessonSelect.innerHTML = '<option value="">Could not load lessons</option>';
+  }
+}
+
+async function submitMHULiveSchedule(event) {
+  event.preventDefault();
+  if (!currentSession || !currentUserId) { toast('Please log in first.'); goTo('auth'); return; }
+  const title = document.getElementById('mhu-live-title')?.value.trim();
+  const campusId = document.getElementById('mhu-live-campus')?.value;
+  const lessonId = document.getElementById('mhu-live-lesson')?.value;
+  const scheduledLocal = document.getElementById('mhu-live-scheduled-at')?.value;
+  const duration = Number(document.getElementById('mhu-live-duration')?.value || 60);
+  const discordRaw = document.getElementById('mhu-live-discord-url')?.value.trim();
+  const discordUrl = discordRaw ? mhuLiveDiscordUrl(discordRaw) : null;
+  const description = document.getElementById('mhu-live-description')?.value.trim() || null;
+  if (!title || !campusId || !lessonId || !scheduledLocal) { toast('Complete the class title, campus, lesson, and schedule.'); return; }
+  if (discordRaw && !discordUrl) { toast('Use a valid HTTPS Discord invite, event, or channel link.'); return; }
+  const scheduledAt = new Date(scheduledLocal);
+  if (Number.isNaN(scheduledAt.getTime()) || scheduledAt.getTime() <= Date.now()) { toast('Choose a future class date and time.'); return; }
+  const btn = document.getElementById('mhu-live-schedule-submit');
+  if (btn) { btn.disabled = true; btn.textContent = 'Scheduling…'; }
+  try {
+    const { error } = await db.from('live_sessions').insert({
+      title, description, campus_id: campusId, lesson_id: lessonId,
+      mentor_id: currentUserId, scheduled_at: scheduledAt.toISOString(),
+      duration_minutes: duration, status: 'scheduled',
+      discord_event_url: discordUrl, published_at: new Date().toISOString()
+    });
+    if (error) throw error;
+    document.getElementById('mhu-live-schedule-form')?.reset();
+    toast('Class scheduled on MHU. Add its Discord link when the event is ready.');
+    await loadMHUClassHub();
+  } catch (error) {
+    console.error('[MHU Live Hub] Scheduling failed:', error);
+    toast(error.message || 'Could not schedule class. Check your mentor/admin access.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '＋ Schedule class'; }
+  }
+}
+
+async function submitMHULivePublication(event) {
+  event.preventDefault();
+  if (!currentSession || !currentUserId) { toast('Please log in first.'); goTo('auth'); return; }
+  const sessionId = document.getElementById('mhu-live-publication-session')?.value;
+  const title = document.getElementById('mhu-live-publication-title')?.value.trim();
+  const type = document.getElementById('mhu-live-publication-type')?.value || 'link';
+  const rawUrl = document.getElementById('mhu-live-publication-url')?.value.trim();
+  const resourceUrl = mhuLiveHttpsUrl(rawUrl);
+  const description = document.getElementById('mhu-live-publication-description')?.value.trim() || null;
+  if (!sessionId || !title || !resourceUrl) { toast('Choose a class, title, and valid HTTPS resource link.'); return; }
+  const btn = document.getElementById('mhu-live-publication-submit');
+  if (btn) { btn.disabled = true; btn.textContent = 'Publishing…'; }
+  try {
+    const { error } = await db.from('live_class_publications').insert({
+      live_session_id: sessionId, title, description,
+      resource_type: type, resource_url: resourceUrl,
+      is_published: true, published_at: new Date().toISOString(),
+      created_by: currentUserId
+    });
+    if (error) throw error;
+    document.getElementById('mhu-live-publication-form')?.reset();
+    toast('Class material published.');
+    await loadMHUClassHub();
+  } catch (error) {
+    console.error('[MHU Live Hub] Publication failed:', error);
+    toast(error.message || 'Could not publish material. Check instructor/admin access.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '↗ Publish material'; }
+  }
+}
+
+window.loadMHUClassHub = loadMHUClassHub;
+window.loadMHULiveLessons = loadMHULiveLessons;
+window.submitMHULiveSchedule = submitMHULiveSchedule;
+window.submitMHULivePublication = submitMHULivePublication;
+
 async function dbGetCampusLiveSessions(campusId) {
 
   const { data, error } = await db
@@ -5031,6 +5277,8 @@ function goTo(p){
   window.scrollTo(0,0);
 
   if(p==='payment') initPaymentPage();
+
+  if(p==='live-class') loadMHUClassHub();
 
   if(['dashboard','profile'].includes(p)){
     setTimeout(()=>{
