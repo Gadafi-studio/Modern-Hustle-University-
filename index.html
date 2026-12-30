@@ -3493,9 +3493,12 @@ async function loadMHUClassHub() {
 
       const classSelect = document.getElementById('mhu-live-publication-session');
       if (classSelect) {
-        classSelect.innerHTML = sessions.length
-          ? sessions.map(session => '<option value="' + mhuLiveEscape(session.id) + '">' + mhuLiveEscape(session.title) + ' · ' + mhuLiveEscape(mhuLiveDate(session.scheduled_at)) + '</option>').join('')
-          : '<option value="">Schedule a class first</option>';
+        const manageableSessions = isAdmin
+          ? sessions
+          : sessions.filter(session => currentMentorAssignments.some(assignment => assignment.campus_id === session.campus_id));
+        classSelect.innerHTML = manageableSessions.length
+          ? manageableSessions.map(session => '<option value="' + mhuLiveEscape(session.id) + '">' + mhuLiveEscape(session.title) + ' · ' + mhuLiveEscape(mhuLiveDate(session.scheduled_at)) + '</option>').join('')
+          : '<option value="">Schedule a class in your assigned campus first</option>';
       }
     }
   } catch (error) {
