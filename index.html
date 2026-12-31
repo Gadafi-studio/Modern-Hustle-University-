@@ -7002,45 +7002,72 @@ window.sVid=sVid;window.lYT=lYT;
 
 // ── LESSON ────────────────────────────────
 async function completeLesson(){
-  const btn=document.getElementById('btn-complete');
+  const btn = document.getElementById('btn-complete');
 
-  // Hard block completion until a database-backed lesson has real teaching content.
   if (currentLesson?.dbId && currentLesson.contentLoaded === false) {
     toast('This lesson is not ready yet — completion is disabled until its content is available.');
     return;
   }
 
-  // HARD BLOCK: guests (not logged in) cannot earn XP or mark lessons complete at all.
-  // This is checked first, before anything else, closing the exploit where a guest
-  // could tap Mark Complete and receive fake local XP with no real account behind it.
   if (!currentUserId || !currentSession) {
     toast('Please sign up or log in to save your progress and earn XP');
     setTimeout(() => goTo('auth'), 800);
     return;
   }
 
-  // Guard: if this lesson was already completed (button already shows the completed
-  // state from loadLessonCompletionState), do nothing — no re-awarding, no re-writing.
   if (btn?.dataset.completed === 'true') {
     toast('Already completed — nice revision session though 👍');
     return;
   }
 
-  if(btn){btn.disabled=true; btn.textContent='Saving...'}
-
-  try {
-    // Only write to Supabase if we have a real lesson ID (i.e. this lesson exists in the DB)
-    // and a logged-in user. Falls back to local-only XP if either is missing (e.g. dev/demo mode).
-    if (currentUserId && currentLesson?.dbId) {
-      await dbMarkLessonComplete(currentUserId, currentLesson.dbId);
-    }
-  } catch (err) {
-    console.error('Failed to save lesson progress:', err);
-    toast('Progress saved locally — will sync when reconnected');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
   }
 
-  // Track completion locally too — this is what unlocks the NEXT lesson in sequence,
-  // and works even for lessons that aren't in Supabase yet (forex-1, forex-2, etc.)
+  let authoritativeXpTotal = null;
+
+  try {
+    if (currentLesson?.dbId) {
+      if (!db) throw new Error('Database connection unavailable');
+
+      // One database transaction saves completion and awards XP idempotently.
+      // If either write fails, PostgreSQL rolls back both changes.
+      const { data, error } = await db.rpc('complete_lesson_with_xp', {
+        p_lesson_id: currentLesson.dbId
+      });
+      if (error) throw error;
+      if (typeof data !== 'number' || !Number.isFinite(data)) {
+        throw new Error('The server did not return a valid XP total');
+      }
+      authoritativeXpTotal = data;
+    } else {
+      // Older/demo lessons not yet present in Supabase can only keep device-local
+      // progress. They must not grant server XP without a real lesson ID.
+      const completed = JSON.parse(localStorage.getItem('mh_completed_local') || '[]');
+      if (currentLessonKey && !completed.includes(currentLessonKey)) {
+        completed.push(currentLessonKey);
+        localStorage.setItem('mh_completed_local', JSON.stringify(completed));
+      }
+      if (btn) {
+        btn.textContent = '✓ Completed (device only)';
+        btn.dataset.completed = 'true';
+      }
+      toast('Saved on this device only. XP is unavailable until this lesson is connected to the database.');
+      setTimeout(() => { goTo('campus'); applySequentialLessonLocks(); }, 1800);
+      return;
+    }
+  } catch (err) {
+    console.error('Failed to save lesson completion and XP:', err);
+    toast('Could not save completion. Your progress was not marked complete — please try again.');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Mark Complete';
+    }
+    return;
+  }
+
+  // Only update local completion UI after the database transaction succeeds.
   if (currentLessonKey) {
     const completed = JSON.parse(localStorage.getItem('mh_completed_local') || '[]');
     if (!completed.includes(currentLessonKey)) {
@@ -7049,15 +7076,28 @@ async function completeLesson(){
     }
   }
 
-  if(btn){
-    btn.textContent='✓ Completed';
-    btn.style.background='#1a1a1a';btn.style.color='var(--lime)';btn.style.border='1px solid rgba(200,255,0,.25)';
-    btn.dataset.completed = 'true'; // permanent marker — prevents re-awarding even within this same session
+  if (authoritativeXpTotal !== null) {
+    S.xp = authoritativeXpTotal;
+    save();
+    updXP();
+    toast('+10 XP — Lesson complete!');
+    const rank = getRank(S.xp);
+    const previousRank = localStorage.getItem('mh_rank') || 'Initiate';
+    if (rank.n !== previousRank) {
+      localStorage.setItem('mh_rank', rank.n);
+      setTimeout(() => toast(`${rank.e} Ranked up to ${rank.n}!`), 1400);
+    }
   }
-  // Pass the real lesson DB id so award_xp() can enforce "one XP award per lesson, ever"
-  // at the database level too — this is the real, unbypassable fix, not just a UI lock.
-  awardXP(10, 'Lesson complete!', currentLesson?.dbId || null);
-  setTimeout(()=>{ goTo('campus'); applySequentialLessonLocks(); }, 1800);
+
+  if (btn) {
+    btn.textContent = '✓ Completed';
+    btn.style.background = '#1a1a1a';
+    btn.style.color = 'var(--lime)';
+    btn.style.border = '1px solid rgba(200,255,0,.25)';
+    btn.dataset.completed = 'true';
+  }
+
+  setTimeout(() => { goTo('campus'); applySequentialLessonLocks(); }, 1800);
 }
 window.completeLesson=completeLesson;
 
