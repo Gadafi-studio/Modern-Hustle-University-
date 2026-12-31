@@ -6116,7 +6116,7 @@ async function loadRealDashboard() {
       refreshBars();
     }
 
-    await loadNextLessonCard();
+    await loadNextLessonCard(profile);
     await loadDashboardStats(profile);
 
   } catch (err) {
@@ -6157,57 +6157,97 @@ window.loadDashboardStats = loadDashboardStats;
 // student has access to, finds the first incomplete one, and displays it.
 // Zero hardcoded lesson keys or UUIDs — adding a lesson to any campus in
 // Supabase makes it eligible to appear here automatically.
-async function loadNextLessonCard() {
+async function loadNextLessonCard(profile = null) {
   const titleEl = document.getElementById('dash-next-lesson-title');
   const labelEl = document.getElementById('dash-next-lesson-label');
   const posEl = document.getElementById('dash-next-lesson-position');
   const xpEl = document.getElementById('dash-next-lesson-xp');
   const tagEl = document.getElementById('dash-next-lesson-tag');
+  const cardEl = document.getElementById('dash-next-lesson-card');
+  const startBtn = cardEl?.querySelector('.bplay');
   if (!titleEl) return;
 
+  _dashNextLessonId = null;
+  try {
+    profile = profile || (currentUserId ? await dbGetProfile(currentUserId) : null);
+  } catch (err) {
+    console.error('Could not load learner campus preference:', err.message);
+  }
+
+  // Onboarding records the learner's campus preference. Until payments/access
+  // entitlements are connected, this preference controls the Continue Learning
+  // recommendation only; it does not unlock or grant paid campus access.
+  const selectedCampusId = profile?.selected_campus_id;
+  const selectedCampusEntry = Object.entries(CAMPUS_IDS).find(([, campusId]) => campusId === selectedCampusId);
+
+  if (!selectedCampusEntry) {
+    if (labelEl) labelEl.textContent = '[ Your Learning Path ]';
+    titleEl.textContent = 'Choose your campus to begin';
+    if (posEl) posEl.textContent = 'Campus selection required';
+    if (xpEl) xpEl.textContent = 'Personalized lessons';
+    if (tagEl) tagEl.textContent = 'MHU';
+    if (startBtn) {
+      startBtn.textContent = 'Choose Campus';
+      startBtn.style.display = '';
+      startBtn.onclick = event => {
+        event.stopPropagation();
+        goTo('campus');
+      };
+    }
+    if (cardEl) cardEl.onclick = () => goTo('campus');
+    return;
+  }
+
+  const [campusKey, campusId] = selectedCampusEntry;
   let completedIds = new Set();
   try {
     if (currentUserId) {
       const progress = await dbGetUserProgress(currentUserId);
-      completedIds = new Set(progress.filter(p => p.status === 'completed').map(p => p.lesson_id));
+      completedIds = new Set((progress || []).filter(p => p.status === 'completed').map(p => p.lesson_id));
     }
   } catch (err) {
     console.log('Could not load progress for next-lesson card:', err.message);
   }
 
-  // Only check campuses the student actually has access to (or all, in DEV_MODE)
-  const campusEntries = Object.entries(CAMPUS_IDS).filter(([key]) => hasCampus(key));
-
-  let nextLesson = null;
-  let nextLessonCampusKey = null;
-
-  for (const [campusKey, campusId] of campusEntries) {
-    let lessons = [];
-    try {
-      lessons = await dbGetLessonsByCampus(campusId);
-    } catch (err) {
-      continue;
-    }
-    lessons.sort((a, b) => (a.module_number - b.module_number) || (a.sequence_order - b.sequence_order));
-
-    const incomplete = lessons.find(l => !completedIds.has(l.id));
-    if (incomplete) { nextLesson = incomplete; nextLessonCampusKey = campusKey; break; }
+  let lessons = [];
+  try {
+    lessons = await dbGetLessonsByCampus(campusId);
+  } catch (err) {
+    console.error('Could not load lessons for selected campus:', err.message);
   }
+  lessons.sort((a, b) => (a.module_number - b.module_number) || (a.sequence_order - b.sequence_order));
 
+  const nextLesson = lessons.find(l => !completedIds.has(l.id));
   if (!nextLesson) {
-    // Nothing incomplete found anywhere — nothing to show, leave card as-is or hide it
-    if (titleEl) titleEl.textContent = 'All caught up! 🎉';
+    titleEl.textContent = lessons.length ? 'All caught up! 🎉' : 'Lessons are being prepared';
+    if (labelEl) labelEl.textContent = '[ ' + (CAMPUS_META[campusKey]?.name || 'Your Campus') + ' ]';
+    if (posEl) posEl.textContent = lessons.length ? 'No incomplete lessons' : 'No lessons published yet';
+    if (xpEl) xpEl.textContent = '';
+    if (tagEl) tagEl.textContent = (CAMPUS_META[campusKey]?.name || 'MHU').split(' ')[0].toUpperCase();
+    if (startBtn) startBtn.style.display = 'none';
+    if (cardEl) cardEl.onclick = () => goToCampusTab(campusKey);
     return;
   }
 
   _dashNextLessonId = nextLesson.id;
-  const campusMeta = CAMPUS_META[nextLessonCampusKey] || { name: nextLesson.module_title || 'Campus' };
+  const campusMeta = CAMPUS_META[campusKey] || { name: nextLesson.module_title || 'Campus' };
 
-  if (titleEl) titleEl.textContent = nextLesson.title;
-  if (labelEl) labelEl.innerHTML = `[ Up Next · ${nextLesson.module_title || campusMeta.name} · Module ${nextLesson.module_number || 1} ]`;
-  if (posEl) posEl.textContent = `Lesson ${nextLesson.sequence_order}`;
-  if (xpEl) xpEl.textContent = `+${nextLesson.xp_reward || 10} XP`;
+  titleEl.textContent = nextLesson.title;
+  if (labelEl) labelEl.textContent = '[ Up Next · ' + (nextLesson.module_title || campusMeta.name) + ' · Module ' + (nextLesson.module_number || 1) + ' ]';
+  if (posEl) posEl.textContent = 'Lesson ' + nextLesson.sequence_order;
+  if (xpEl) xpEl.textContent = '+' + (nextLesson.xp_reward || 10) + ' XP';
   if (tagEl) tagEl.textContent = (campusMeta.name || '').split(' ')[0].toUpperCase();
+  if (startBtn) {
+    startBtn.textContent = '▶ Start Lesson';
+    startBtn.style.display = '';
+    startBtn.onclick = event => {
+      event.stopPropagation();
+      if (_dashNextLessonId) openLessonById(_dashNextLessonId);
+    };
+  }
+  if (cardEl) cardEl.onclick = () => {
+    if (_dashNextLessonId) openLessonById(_dashNextLessonId);
+  };
 }
 window.loadNextLessonCard = loadNextLessonCard;
 
