@@ -1178,11 +1178,8 @@ AI & Automation · Digital Business · App Building · Content creation· Forex 
     <div class="asc" id="asc-profile-b">
       <div class="sdots"><div class="sd done"></div><div class="sd done"></div><div class="sd active"></div></div>
       <div class="ascl">[ Step 3 of 3 ]</div><h2 class="asct">Pick Your<br/>Campus.</h2><p class="ascs">You can add more later.</p>
-      <div class="cpg">
-        <div class="cpo sel" onclick="sCp(this)"><div class="cpoi">📈</div><div class="cpon">Forex &amp; Crypto</div><div class="cpod">Trade global markets</div></div>
-        <div class="cpo" onclick="sCp(this)"><div class="cpoi">🤖</div><div class="cpon">AI &amp; Auto</div><div class="cpod">Chatbots &amp; agents</div></div>
-        <div class="cpo" onclick="sCp(this)"><div class="cpoi">⚡</div><div class="cpon">App Building</div><div class="cpod">Full-stack SaaS</div></div>
-        <div class="cpo" onclick="sCp(this)"><div class="cpoi">🎬</div><div class="cpon">Content</div><div class="cpod">Build audiences</div></div>
+      <div class="cpg" id="signup-campus-grid" aria-label="Available campuses">
+        <div class="cpo sel">Loading campuses…</div>
       </div>
       <button class="bs" onclick="hProfSubmit(this)"><span class="bt">Enter the Campus →</span></button>
     </div>
@@ -3286,9 +3283,14 @@ async function dbGetSession() {
 
 // ── PROFILE FUNCTIONS ─────────────────────
 
-async function dbCreateProfile(userId, username, fullName) {
+async function dbCreateProfile(userId, username, fullName, selectedCampusId) {
   const { data, error } = await db.from('profiles').insert({
-    id: userId, username, full_name: fullName, total_xp: 0, streak_count: 0
+    id: userId,
+    username,
+    full_name: fullName,
+    total_xp: 0,
+    streak_count: 0,
+    selected_campus_id: selectedCampusId
   }).select().single();
   if (error) throw error;
   return data;
@@ -6855,8 +6857,65 @@ async function hGoogle(){
 }
 function tPw(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'👁':'🙈'}
 function sAv(el){document.querySelectorAll('.avo').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
-function sCp(el){document.querySelectorAll('.cpo').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
-function goProfB(){const ok=vf('p-username','p-username-err',v=>v.replace('@','').length>=3);if(!ok)return;sAuth('profile-b')}
+let _selectedSignupCampusId = null;
+const SIGNUP_CAMPUS_ICONS = {
+  'forex-crypto':'📈',
+  'ai-automation':'🤖',
+  'app-building':'⚡',
+  'content-creation':'🎬',
+  'digital-business':'🌐'
+};
+async function loadSignupCampuses(){
+  const grid=document.getElementById('signup-campus-grid');
+  if(!grid)throw new Error('Campus selector is unavailable. Please reload and try again.');
+  const campuses=await dbGetCampuses();
+  if(!campuses.length)throw new Error('No campuses are currently available. Please try again later.');
+  grid.innerHTML='';
+  campuses.forEach((campus,index)=>{
+    const card=document.createElement('div');
+    card.className='cpo'+(index===0?' sel':'');
+    card.dataset.campusId=campus.id;
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-pressed',index===0?'true':'false');
+    const icon=document.createElement('div');
+    icon.className='cpoi';
+    icon.textContent=SIGNUP_CAMPUS_ICONS[campus.slug]||'🎓';
+    const name=document.createElement('div');
+    name.className='cpon';
+    name.textContent=campus.title;
+    const description=document.createElement('div');
+    description.className='cpod';
+    description.textContent=campus.description||'Explore practical lessons and projects';
+    card.append(icon,name,description);
+    card.addEventListener('click',()=>sCp(card));
+    card.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();sCp(card);}
+    });
+    grid.appendChild(card);
+  });
+  _selectedSignupCampusId=campuses[0].id;
+}
+function sCp(el){
+  if(!el?.dataset?.campusId)return;
+  document.querySelectorAll('#signup-campus-grid .cpo').forEach(card=>{
+    const selected=card===el;
+    card.classList.toggle('sel',selected);
+    card.setAttribute('aria-pressed',selected?'true':'false');
+  });
+  _selectedSignupCampusId=el.dataset.campusId;
+}
+async function goProfB(){
+  const ok=vf('p-username','p-username-err',v=>v.replace('@','').length>=3);
+  if(!ok)return;
+  try{
+    await loadSignupCampuses();
+    sAuth('profile-b');
+  }catch(err){
+    toast(err.message||'Could not load campuses. Please try again.');
+    console.error('Campus selector loading failed:',err);
+  }
+}
 async function hProfSubmit(btn){
   btn.classList.add('loading');btn.disabled=true;
 
@@ -6867,7 +6926,10 @@ async function hProfSubmit(btn){
       throw new Error('We could not find your account. This usually means email confirmation is required — check your inbox, or ask your admin to disable email confirmation in Supabase for testing.');
     }
 
-    await dbCreateProfile(currentUserId, usernameInput, _pendingSignupName);
+    if(!_selectedSignupCampusId){
+      throw new Error('Please choose a campus before continuing.');
+    }
+    await dbCreateProfile(currentUserId, usernameInput, _pendingSignupName, _selectedSignupCampusId);
 
     // Only sign in again if we don't already have a session
     // (we will already have one if email confirmation is disabled in Supabase)
